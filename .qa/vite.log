@@ -1,0 +1,27 @@
+
+  VITE v8.3.7  ready in 269 ms
+
+  ➜  Local:   http://127.0.0.1:5199/
+9:43:18 PM [vite] (client) hmr update /src/assets/base.css
+9:43:27 PM [vite] (client) hmr update /src/components/home/HomeHero.vue?vue&type=style&index=0&scoped=776bcf5c&lang.css
+9:44:02 PM [vite] (client) hmr update /src/assets/base.css
+9:44:02 PM [vite] (client) hmr update /src/components/AppNav.vue?vue&type=style&index=0&scoped=d80c7d29&lang.css
+9:44:19 PM [vite] (client) page reload .qa/mock-supabase.js
+9:45:45 PM [vite] (client) page reload src/composables/useAuth.js
+9:45:52 PM [vite] (client) page reload src/router/index.js
+9:45:59 PM [vite] (client) page reload src/router/index.js
+9:46:03 PM [vite] (client) hmr update /src/components/ConfirmHost.vue, /src/components/entry/CommentThread.vue
+9:46:09 PM [vite] (client) hmr update /src/components/BrandLogo.vue, /src/components/ThemeToggle.vue
+9:46:14 PM [vite] (client) hmr update /src/views/ExploreView.vue
+9:46:16 PM [vite] (client) page reload .qa/mock-supabase.js
+9:46:19 PM [vite] (client) hmr update /src/views/ExploreView.vue
+9:46:29 PM [vite] (client) hmr update /src/views/EntryView.vue
+9:46:35 PM [vite] (client) hmr update /src/components/entry/CommentThread.vue
+9:46:41 PM [vite] (client) hmr update /src/components/entry/CommentThread.vue
+9:46:46 PM [vite] (client) hmr update /src/views/RegisterView.vue
+9:47:29 PM [vite] (client) hmr update /src/App.vue
+9:47:52 PM [vite] (client) hmr update /src/components/entry/EntryCard.vue?vue&type=style&index=0&scoped=c8a26d5f&lang.css
+9:47:52 PM [vite] (client) hmr update /src/views/ExploreView.vue
+9:48:37 PM [vite] (client) hmr update /src/components/AppModal.vue
+9:48:42 PM [vite] (client) hmr update /src/components/AppModal.vue
+9:48:47 PM [vite] (client) hmr update /src/App.vue

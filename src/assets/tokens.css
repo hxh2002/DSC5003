@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Design tokens · 美食研究计划
+   暖纸色 + 赤陶橙 + 衬线标题；day / night 双主题
+   ========================================================================== */
+
+:root {
+  /* 字体：不依赖外部字体 CDN（大陆网络可用） */
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', 'Source Han Serif SC', 'Source Han Serif CN', 'Iowan Old Style', Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --fs-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --fs-display: clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 140ms;
+  --dur: 240ms;
+  --dur-slow: 420ms;
+
+  --container: 1240px;
+  --nav-h: 64px;
+  --nav-h-narrow: 56px;
+  --tabbar-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f1e8;
+  --bg-elev: #faf7f0;
+  --surface: #fffdf8;
+  --surface-2: #f0ebdf;
+  --surface-3: #e8e1d2;
+  --line: #e3dccd;
+  --line-strong: #cfc5b1;
+  --ink: #2a2520;
+  --ink-2: #5a5047;
+  --ink-3: #8a7f72;
+  --ink-inverse: #fbf7ef;
+
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --accent-soft: #f6e0d3;
+  --accent-wash: #fbefe7;
+  --accent-contrast: #fffaf5;
+
+  --olive: #5f6b3a;
+  --olive-soft: #e7e9d6;
+  --amber: #b7791f;
+  --amber-soft: #f6ead0;
+  --danger: #b42318;
+  --danger-soft: #f9e1dd;
+  --ok: #3f7d4e;
+  --ok-soft: #e0eedf;
+
+  --star: #d97706;
+  --star-empty: #e2d8c6;
+
+  --shadow-1: 0 1px 0 rgba(60, 45, 30, 0.04), 0 1px 2px rgba(60, 45, 30, 0.06);
+  --shadow-2: 0 2px 4px rgba(60, 45, 30, 0.05), 0 8px 24px -6px rgba(60, 45, 30, 0.12);
+  --shadow-3: 0 12px 40px -8px rgba(60, 45, 30, 0.22), 0 4px 12px rgba(60, 45, 30, 0.06);
+  --overlay: rgba(42, 37, 32, 0.38);
+  --grain-opacity: 0.035;
+  --cover-l: 88%;
+  --cover-c: 0.06;
+  --cover-ink-l: 38%;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1c1a17;
+  --bg-elev: #211f1b;
+  --surface: #262420;
+  --surface-2: #2e2b26;
+  --surface-3: #38342e;
+  --line: #3a362f;
+  --line-strong: #4d473e;
+  --ink: #ede6da;
+  --ink-2: #bfb5a6;
+  --ink-3: #8c8375;
+  --ink-inverse: #1c1a17;
+
+  --accent: #e8825a;
+  --accent-ink: #f2a07f;
+  --accent-soft: #4a2d20;
+  --accent-wash: #33241c;
+  --accent-contrast: #1c1a17;
+
+  --olive: #b4bf86;
+  --olive-soft: #33361f;
+  --amber: #e0b062;
+  --amber-soft: #3d311b;
+  --danger: #f08a7e;
+  --danger-soft: #45231f;
+  --ok: #8fcb9b;
+  --ok-soft: #1f3a26;
+
+  --star: #f0a94a;
+  --star-empty: #4a443a;
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 24px -6px rgba(0, 0, 0, 0.5);
+  --shadow-3: 0 12px 40px -8px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.3);
+  --overlay: rgba(0, 0, 0, 0.55);
+  --grain-opacity: 0.05;
+  --cover-l: 32%;
+  --cover-c: 0.05;
+  --cover-ink-l: 86%;
+}
+
+/* 横屏手机（矮视口）：压缩顶栏与底部标签栏，给内容留出高度 */
+@media (max-width: 899px) and (max-height: 500px) {
+  :root {
+    --nav-h-narrow: 48px;
+    --tabbar-h: 48px;
+  }
+}

@@ -1,0 +1,1576 @@
+{
+"categories": [
+{
+"name": "潮汕牛肉火锅",
+"hue": 8,
+"sort": 10
+},
+{
+"name": "火锅",
+"hue": 352,
+"sort": 20
+},
+{
+"name": "烧烤",
+"hue": 22,
+"sort": 30
+},
+{
+"name": "烧腊烧鹅",
+"hue": 34,
+"sort": 40
+},
+{
+"name": "粤菜/早茶",
+"hue": 46,
+"sort": 50
+},
+{
+"name": "港式茶餐厅",
+"hue": 58,
+"sort": 60
+},
+{
+"name": "粥",
+"hue": 88,
+"sort": 70
+},
+{
+"name": "川湘菜",
+"hue": 0,
+"sort": 80
+},
+{
+"name": "东北菜",
+"hue": 205,
+"sort": 90
+},
+{
+"name": "面食小吃",
+"hue": 70,
+"sort": 100
+},
+{
+"name": "快餐简餐",
+"hue": 120,
+"sort": 110
+},
+{
+"name": "自助",
+"hue": 285,
+"sort": 120
+},
+{
+"name": "日料",
+"hue": 220,
+"sort": 130
+},
+{
+"name": "东南亚菜",
+"hue": 150,
+"sort": 140
+},
+{
+"name": "西餐/融合",
+"hue": 260,
+"sort": 150
+},
+{
+"name": "糖水甜品",
+"hue": 330,
+"sort": 160
+},
+{
+"name": "饮品",
+"hue": 185,
+"sort": 170
+}
+],
+"districts": [
+{
+"name": "校内食堂",
+"area": "校园",
+"sort": 5
+},
+{
+"name": "屏山村（校门口）",
+"area": "大朗",
+"sort": 10
+},
+{
+"name": "松木山",
+"area": "大朗",
+"sort": 20
+},
+{
+"name": "水平村",
+"area": "大朗",
+"sort": 30
+},
+{
+"name": "滨湖万科里",
+"area": "松山湖",
+"sort": 40
+},
+{
+"name": "里悦里",
+"area": "大朗",
+"sort": 50
+},
+{
+"name": "富华南路",
+"area": "大朗",
+"sort": 60
+},
+{
+"name": "长盛美食广场",
+"area": "大朗",
+"sort": 70
+},
+{
+"name": "荔香公园·金丽路",
+"area": "大朗",
+"sort": 80
+},
+{
+"name": "卓为城",
+"area": "大朗",
+"sort": 90
+},
+{
+"name": "求富路·体育中心",
+"area": "大朗",
+"sort": 100
+},
+{
+"name": "佛子凹（松佛站）",
+"area": "大朗",
+"sort": 110
+},
+{
+"name": "巷头",
+"area": "大朗",
+"sort": 120
+},
+{
+"name": "长城世家",
+"area": "松山湖",
+"sort": 130
+},
+{
+"name": "万象汇",
+"area": "松山湖",
+"sort": 140
+},
+{
+"name": "万科金域松湖",
+"area": "松山湖",
+"sort": 150
+},
+{
+"name": "松山湖园区",
+"area": "松山湖",
+"sort": 160
+},
+{
+"name": "大岭山镇",
+"area": "大岭山",
+"sort": 170
+},
+{
+"name": "寮步镇",
+"area": "寮步",
+"sort": 180
+},
+{
+"name": "国贸城",
+"area": "东城",
+"sort": 190
+},
+{
+"name": "金月湾",
+"area": "东城",
+"sort": 200
+},
+{
+"name": "东城中路",
+"area": "东城",
+"sort": 210
+},
+{
+"name": "第一国际·汇一城",
+"area": "南城",
+"sort": 220
+},
+{
+"name": "大兴路",
+"area": "莞城",
+"sort": 230
+},
+{
+"name": "石龙镇",
+"area": "石龙",
+"sort": 240
+},
+{
+"name": "南山·宝能环球汇",
+"area": "深圳",
+"sort": 300
+},
+{
+"name": "天河·石溪",
+"area": "广州",
+"sort": 310
+},
+{
+"name": "海珠·中大天地",
+"area": "广州",
+"sort": 320
+},
+{
+"name": "荔湾·永庆坊",
+"area": "广州",
+"sort": 330
+},
+{
+"name": "荔湾·陈家祠",
+"area": "广州",
+"sort": 340
+},
+{
+"name": "陈村",
+"area": "顺德",
+"sort": 350
+},
+{
+"name": "佛山西站",
+"area": "佛山",
+"sort": 360
+}
+],
+"tags": [
+{
+"name": "校门口",
+"sort": 10
+},
+{
+"name": "宵夜",
+"sort": 20
+},
+{
+"name": "24小时",
+"sort": 30
+},
+{
+"name": "学生优惠",
+"sort": 40
+},
+{
+"name": "性价比",
+"sort": 50
+},
+{
+"name": "有团购",
+"sort": 60
+},
+{
+"name": "适合聚餐",
+"sort": 70
+},
+{
+"name": "漂亮饭",
+"sort": 80
+},
+{
+"name": "早茶",
+"sort": 90
+},
+{
+"name": "甜品",
+"sort": 100
+},
+{
+"name": "老字号",
+"sort": 110
+},
+{
+"name": "本地人推荐",
+"sort": 120
+},
+{
+"name": "需排队",
+"sort": 130
+},
+{
+"name": "需预约",
+"sort": 140
+},
+{
+"name": "必吃榜",
+"sort": 150
+},
+{
+"name": "有驻唱",
+"sort": 160
+},
+{
+"name": "外卖可达",
+"sort": 170
+},
+{
+"name": "远征（跨城）",
+"sort": 180
+},
+{
+"name": "待补充信息",
+"sort": 190
+},
+{
+"name": "生腌",
+"sort": 300
+},
+{
+"name": "鲜切牛肉",
+"sort": 310
+},
+{
+"name": "延边烤串",
+"sort": 320
+},
+{
+"name": "湖南菜",
+"sort": 330
+},
+{
+"name": "顺德菜",
+"sort": 340
+},
+{
+"name": "啫啫煲",
+"sort": 350
+},
+{
+"name": "桑拿鸡",
+"sort": 360
+},
+{
+"name": "雪饼",
+"sort": 370
+},
+{
+"name": "肠粉",
+"sort": 380
+},
+{
+"name": "煲仔饭",
+"sort": 390
+},
+{
+"name": "菌菇火锅",
+"sort": 400
+},
+{
+"name": "泰国菜",
+"sort": 410
+},
+{
+"name": "抹茶",
+"sort": 420
+},
+{
+"name": "糖水",
+"sort": 430
+}
+],
+"entries": [
+{
+"kind": "recommend",
+"name": "潮发潮汕牛肉店（大朗里悦里店）",
+"category": "潮汕牛肉火锅",
+"district": "里悦里",
+"address": "大朗镇富民中路193号里悦里4楼L412",
+"price": 91,
+"drive_km": 8.4,
+"drive_min": 27,
+"straight_km": 5.8,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "肉质很新鲜，沙茶酱很棒",
+"tips": "里悦里4楼",
+"tags": [
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "张慈英抹茶（里悦里）",
+"category": "糖水甜品",
+"district": "里悦里",
+"address": "大朗镇富民中路193号25栋179室",
+"price": 13,
+"drive_km": 8.2,
+"drive_min": 26,
+"straight_km": 5.9,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "餐后甜品",
+"tags": [
+"甜品",
+"抹茶"
+]
+},
+{
+"kind": "recommend",
+"name": "明信烧鹅饭店（大朗店）",
+"category": "烧腊烧鹅",
+"district": "佛子凹（松佛站）",
+"address": "大朗镇佛子凹村佛昌路132号",
+"price": 47,
+"drive_km": 9.8,
+"drive_min": 23,
+"straight_km": 6.8,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "黑胡椒烧鹅是招牌",
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "为民百分百鲜榨果汁糖水",
+"category": "糖水甜品",
+"district": "佛子凹（松佛站）",
+"address": "大朗镇佛昌路96号",
+"price": 10,
+"drive_km": 9.1,
+"drive_min": 20,
+"straight_km": 6.9,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "炒米粉+糖水",
+"tags": [
+"甜品",
+"糖水",
+"性价比"
+]
+},
+{
+"kind": "recommend",
+"name": "小牛快跑鲜切牛肉自助（大朗店）",
+"category": "自助",
+"district": "富华南路",
+"address": "大朗镇富华南路31号103室",
+"price": 72,
+"drive_km": 7.4,
+"drive_min": 22,
+"straight_km": 5.9,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "自助，鲜切牛肉",
+"tags": [
+"适合聚餐",
+"鲜切牛肉"
+]
+},
+{
+"kind": "recommend",
+"name": "荔香园酒楼（金丽路店）",
+"category": "粤菜/早茶",
+"district": "荔香公园·金丽路",
+"address": "大朗镇金丽路52号（金丽大道11号）",
+"price": 49,
+"drive_km": 8.8,
+"drive_min": 27,
+"straight_km": 6.7,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "1990年创店，老牌早茶",
+"tags": [
+"早茶",
+"老字号",
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "屏康路小吃摊（一群）",
+"category": "面食小吃",
+"district": "屏山村（校门口）",
+"address": "大朗镇屏山村屏康路沿街摊位群",
+"price": 15,
+"drive_km": 0.9,
+"drive_min": 4,
+"straight_km": 0.5,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "摊位群，人均为估值",
+"tags": [
+"校门口",
+"性价比"
+]
+},
+{
+"kind": "recommend",
+"name": "川湘特色现炒",
+"category": "川湘菜",
+"district": "屏山村（校门口）",
+"address": "东莞市大朗镇屏山村（腾讯地图搜店名能搜到）",
+"price": 17,
+"drive_km": 0.9,
+"drive_min": 5,
+"straight_km": 0.5,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "湖南菜，味比较正，在工地盒饭一类中属于稍贵\n确实正宗，便宜实惠性价比高，完全家乡的味道，凉拌皮蛋是流心的很yummy，不过呢柜里碗洗得不是很干净，提供一次性碗，然后工人比较多。",
+"tips": "地图未收录，人均待补",
+"tags": [
+"校门口",
+"性价比",
+"湖南菜"
+]
+},
+{
+"kind": "recommend",
+"name": "红叶鲜肉烧烤（大朗松木山店）",
+"category": "烧烤",
+"district": "松木山",
+"address": "大朗镇黄金一路68号2栋125室",
+"price": 37,
+"drive_km": 3.8,
+"drive_min": 11,
+"straight_km": 2.9,
+"dine_in": true,
+"delivery": true,
+"delivery_spot": "城莞",
+"hours": null,
+"letter": null,
+"tips": "配送较慢",
+"tags": [
+"适合聚餐",
+"外卖可达"
+]
+},
+{
+"kind": "recommend",
+"name": "潮州老细砂锅粥（大朗店）",
+"category": "粥",
+"district": "卓为城",
+"address": "大朗镇育民三街17号",
+"price": 112,
+"drive_km": 9.1,
+"drive_min": 29,
+"straight_km": 6.8,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "凌晨仍排队",
+"tags": [
+"宵夜",
+"需排队",
+"生腌"
+]
+},
+{
+"kind": "recommend",
+"name": "海底捞火锅（大朗卓为城店）",
+"category": "火锅",
+"district": "卓为城",
+"address": "大朗镇求富路长富西路268号卓为城2楼",
+"price": 116,
+"drive_km": 9.4,
+"drive_min": 21,
+"straight_km": 6.2,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": "营业至次日7点",
+"letter": "唯一能用港城莞学生优惠的海底捞😋",
+"tips": "能用学生认证，营业至次日7点",
+"tags": [
+"宵夜",
+"学生优惠",
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "白玉·朝鲜族烤串（东莞金月湾店）",
+"category": "烧烤",
+"district": "金月湾",
+"address": "东城街道东源路金月湾广场B区一层B37号",
+"price": 92,
+"drive_km": 28.8,
+"drive_min": 52,
+"straight_km": 22.8,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": "营业至凌晨1点",
+"letter": null,
+"tips": "营业至凌晨1点",
+"tags": [
+"宵夜",
+"适合聚餐",
+"延边烤串"
+]
+},
+{
+"kind": "recommend",
+"name": "专二港式饮品（中大天地店）",
+"category": "饮品",
+"district": "海珠·中大天地",
+"address": "广州市海珠区新港西路中大天地东区1105B（瑞幸咖啡隔壁）",
+"price": 16,
+"drive_km": 94.9,
+"drive_min": 93,
+"straight_km": 69.9,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "咖啡因含量较高 建议不要在晚上饮用",
+"tips": "门店在广州海珠区，不在校区周边",
+"tags": [
+"远征（跨城）"
+]
+},
+{
+"kind": "recommend",
+"name": "洪兴潮汕牛肉店（石竹花园店）",
+"category": "潮汕牛肉火锅",
+"district": "第一国际·汇一城",
+"address": "南城街道元美东路5号1101室",
+"price": 55,
+"drive_km": 28.9,
+"drive_min": 53,
+"straight_km": 23.4,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": "营业至凌晨",
+"letter": null,
+"tips": "营业至凌晨",
+"tags": [
+"宵夜",
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "潮汇牛肉火锅",
+"category": "潮汕牛肉火锅",
+"district": "第一国际·汇一城",
+"address": "南城街道元美东路5号199铺（顺丰速递对面）",
+"price": 40,
+"drive_km": 28.9,
+"drive_min": 53,
+"straight_km": 23.4,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": "24小时营业",
+"letter": null,
+"tips": "24小时营业",
+"tags": [
+"宵夜",
+"24小时",
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "喜儿利东糖水店（汇一城店）",
+"category": "糖水甜品",
+"district": "第一国际·汇一城",
+"address": "南城街道鸿福路200号第一国际汇一城2区1楼108号",
+"price": 28,
+"drive_km": 28.9,
+"drive_min": 53,
+"straight_km": 23.3,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "近300款菜品",
+"tags": [
+"甜品",
+"糖水"
+]
+},
+{
+"kind": "recommend",
+"name": "味藏（松山湖店）",
+"category": "日料",
+"district": "长城世家",
+"address": "松山湖沁园路长城世家33号106-109室",
+"price": 250,
+"drive_km": 9.6,
+"drive_min": 23,
+"straight_km": 7.0,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "日料，人均偏高",
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "鼎泰厨·泰国料理（松山湖万象汇店）",
+"category": "东南亚菜",
+"district": "万象汇",
+"address": "松山湖新城路万象汇5楼L537号",
+"price": 97,
+"drive_km": 13.3,
+"drive_min": 31,
+"straight_km": 9.2,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": "万象汇5楼",
+"tags": [
+"泰国菜"
+]
+},
+{
+"kind": "recommend",
+"name": "菌得意（万科里）",
+"category": "火锅",
+"district": "滨湖万科里",
+"address": "大朗镇松山湖宁谐路1号滨湖万科里B1-135",
+"price": 77,
+"drive_km": 4.8,
+"drive_min": 13,
+"straight_km": 3.5,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"适合聚餐",
+"菌菇火锅"
+]
+},
+{
+"kind": "recommend",
+"name": "秋来融合料理",
+"category": "西餐/融合",
+"district": "万科金域松湖",
+"address": "松山湖园区工业北四路2号1121室",
+"price": 70,
+"drive_km": 14.9,
+"drive_min": 34,
+"straight_km": 9.5,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "漂亮饭中算比较好吃的，有锅气不是预制菜，适合边拍边吃，纯吃没必要专门跑一趟。",
+"tips": "有驻唱",
+"tags": [
+"漂亮饭",
+"有驻唱"
+]
+},
+{
+"kind": "recommend",
+"name": "顺记冰室（宝华路店）",
+"category": "港式茶餐厅",
+"district": "荔湾·永庆坊",
+"address": "广州市荔湾区宝华路83号",
+"price": 40,
+"drive_km": 117.0,
+"drive_min": 120,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "冰淇淋好吃，葱姜鸡也好吃",
+"tips": "26年必吃榜，20多年老店，所以环境一般",
+"tags": [
+"老字号",
+"必吃榜",
+"远征（跨城）"
+]
+},
+{
+"kind": "recommend",
+"name": "清平饭店·广州第一鸡（陈家祠店）",
+"category": "粤菜/早茶",
+"district": "荔湾·陈家祠",
+"address": "广州市荔湾区中山七路扬韬广场1栋2层",
+"price": 91,
+"drive_km": 117.0,
+"drive_min": 120,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "自称广州第一鸡，用中药卤过，骨头也入味",
+"tips": "要排队取号",
+"tags": [
+"需排队",
+"远征（跨城）",
+"老字号"
+]
+},
+{
+"kind": "recommend",
+"name": "老广新意（宝能店）",
+"category": "粤菜/早茶",
+"district": "南山·宝能环球汇",
+"address": "深圳市南山区留仙大道宝能环球汇a馆3楼",
+"price": 80,
+"drive_km": 38.0,
+"drive_min": 62,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"早茶",
+"远征（跨城）"
+]
+},
+{
+"kind": "recommend",
+"name": "嘉嘉手工雪饼（莞城门市店）",
+"category": "糖水甜品",
+"district": "大兴路",
+"address": "东莞市大兴路9号102室",
+"price": 26,
+"drive_km": 30.9,
+"drive_min": 44,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "燕麦馅有颗粒感，饼皮软",
+"tips": "小程序提前预约",
+"tags": [
+"甜品",
+"需预约",
+"雪饼"
+]
+},
+{
+"kind": "recommend",
+"name": "肥桃烧鹅（石龙店）",
+"category": "烧腊烧鹅",
+"district": "石龙镇",
+"address": "东莞市石龙镇方正中路19号126室",
+"price": 46,
+"drive_km": 34.0,
+"drive_min": 47,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": "晚上关门较早",
+"letter": "local推荐，虽然有点远，但是值得",
+"tips": "可以早点过去，晚上关门比较早",
+"tags": [
+"本地人推荐"
+]
+},
+{
+"kind": "recommend",
+"name": "左妈莞味（石龙店）",
+"category": "糖水甜品",
+"district": "石龙镇",
+"address": "东莞市石龙镇方正东路5号1011室",
+"price": 29,
+"drive_km": 34.0,
+"drive_min": 47,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": "晚上关门较早",
+"letter": "local推荐，左妈是最开始做雪饼的",
+"tips": "可以早点过去，晚上关门比较早",
+"tags": [
+"甜品",
+"老字号",
+"本地人推荐",
+"雪饼"
+]
+},
+{
+"kind": "recommend",
+"name": "肥诚烧鹅（东城店）",
+"category": "烧腊烧鹅",
+"district": "东城中路",
+"address": "广东省东莞市东城中路313号恒泰大厦103号铺",
+"price": 50,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "生地汤+脆皮烧鹅，推荐是点斋濑粉+下庄，美味",
+"tips": null,
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "禄茗广式茶点",
+"category": "粤菜/早茶",
+"district": "水平村",
+"address": "广东省东莞市大朗镇水平文化广场附近",
+"price": 20,
+"drive_km": 3.0,
+"drive_min": 10,
+"straight_km": 2.0,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "美团套餐很便宜，单点也划算，鸡蛋炒粉是最好吃的，咸骨粥有点太咸了",
+"tips": null,
+"tags": [
+"性价比",
+"有团购",
+"早茶"
+]
+},
+{
+"kind": "recommend",
+"name": "北国牛庄",
+"category": "自助",
+"district": "寮步镇",
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "湖南衡东土菜馆",
+"category": "川湘菜",
+"district": "水平村",
+"address": null,
+"price": 40,
+"drive_km": 3.0,
+"drive_min": 10,
+"straight_km": 2.0,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "美团双人餐夯爆了",
+"tips": null,
+"tags": [
+"性价比",
+"有团购",
+"湖南菜"
+]
+},
+{
+"kind": "recommend",
+"name": "滋啫食堂",
+"category": "粤菜/早茶",
+"district": "天河·石溪",
+"address": "广东省广州市天河区石溪东路1号2栋111，112号铺",
+"price": 70,
+"drive_km": 83.7,
+"drive_min": 66,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "本人老广口味，啫啫煲广州天下无敌手，一个月不吃一次浑身难受 啫通菜 啫鱿鱼强烈推荐",
+"tips": null,
+"tags": [
+"远征（跨城）",
+"啫啫煲",
+"本地人推荐"
+]
+},
+{
+"kind": "recommend",
+"name": "顺峰山庄",
+"category": "粤菜/早茶",
+"district": "陈村",
+"address": "广东省佛山市顺德区陈村合成居委景成路1号",
+"price": 93,
+"drive_km": 90.8,
+"drive_min": 69,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "正宗顺德菜 蒸老虎斑 红烧乳鸽最正 饮茶唔好错过",
+"tips": null,
+"tags": [
+"早茶",
+"远征（跨城）",
+"顺德菜",
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "米斯沙拉",
+"category": "西餐/融合",
+"district": "里悦里",
+"address": "大朗镇长盛二街3号108室",
+"price": 70,
+"drive_km": 7.1,
+"drive_min": 20,
+"straight_km": null,
+"dine_in": true,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": "菜品非常丰富 没有踩雷的菜！非常好吃的漂亮饭！大众点评打卡可以送小甜品（送的甜品都很好吃的程度）\n推荐烤牛肉沙拉 蔬菜和牛肉都是熟的 很健康也很入味！",
+"tips": "也有外卖 会比堂食贵一些 送到学校的话配送费比较贵",
+"tags": [
+"漂亮饭",
+"外卖可达"
+]
+},
+{
+"kind": "recommend",
+"name": "四川豆花饭店",
+"category": "川湘菜",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息"
+]
+},
+{
+"kind": "recommend",
+"name": "秦唐面馆",
+"category": "面食小吃",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息"
+]
+},
+{
+"kind": "recommend",
+"name": "小天鹅东北饺子馆",
+"category": "东北菜",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息"
+]
+},
+{
+"kind": "recommend",
+"name": "榕意",
+"category": null,
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息"
+]
+},
+{
+"kind": "recommend",
+"name": "雪乡情",
+"category": "东北菜",
+"district": "大岭山镇",
+"address": "广东省东莞市大岭山镇连马路45号109室",
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "潮客牛肉火锅",
+"category": "潮汕牛肉火锅",
+"district": "水平村",
+"address": "广东省东莞市大朗镇水平村荔乡东路21号",
+"price": null,
+"drive_km": null,
+"drive_min": 7,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"适合聚餐"
+]
+},
+{
+"kind": "avoid",
+"name": "疯狂土鸡",
+"category": null,
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "千万不要信低价推广，后悔一辈子",
+"tips": null,
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "胡探长鲜货烧烤",
+"category": "烧烤",
+"district": "水平村",
+"address": null,
+"price": 50,
+"drive_km": 1.9,
+"drive_min": 10,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "菜很新鲜，种类也很多，价格便宜",
+"tips": null,
+"tags": [
+"性价比",
+"适合聚餐"
+]
+},
+{
+"kind": "recommend",
+"name": "老韩煸鸡(国贸)",
+"category": "面食小吃",
+"district": "国贸城",
+"address": "鸿福东路1号民盈·国贸城B2层好吃巷入口3号梯直达",
+"price": 30,
+"drive_km": 28.0,
+"drive_min": 30,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "鸡胗和无骨辣子鸡很香",
+"tips": null,
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "旺角益食家",
+"category": "粤菜/早茶",
+"district": "佛山西站",
+"address": "佛山西站附近，具体定位自己去搜，有两家店，都能吃",
+"price": 70,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "鸡肉鲜甜，上菜快，蒸熟的过程快，可能需要预定，当地非常火爆",
+"tips": null,
+"tags": [
+"本地人推荐",
+"需预约",
+"远征（跨城）",
+"桑拿鸡"
+]
+},
+{
+"kind": "recommend",
+"name": "大家乐",
+"category": "港式茶餐厅",
+"district": "万象汇",
+"address": "万象汇负一层",
+"price": 30,
+"drive_km": 13.3,
+"drive_min": 31,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "鸡肉多汁，上菜快，种类多",
+"tips": null,
+"tags": []
+},
+{
+"kind": "recommend",
+"name": "煲仔东明火煲仔饭",
+"category": "快餐简餐",
+"district": "巷头",
+"address": "大朗镇巷头兴丰路1号101、103室（取最近门店）",
+"price": 19,
+"drive_km": 13.9,
+"drive_min": 30,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": "城莞",
+"hours": null,
+"letter": null,
+"tips": "东城/东坑/大朗均有分店",
+"tags": [
+"外卖可达",
+"煲仔饭"
+]
+},
+{
+"kind": "recommend",
+"name": "洋陂肠粉",
+"category": "面食小吃",
+"district": "求富路·体育中心",
+"address": "大朗镇新体育中心路35号",
+"price": 24,
+"drive_km": 5.0,
+"drive_min": 18,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"外卖可达",
+"肠粉"
+]
+},
+{
+"kind": "recommend",
+"name": "海底捞下饭火锅菜（卓为城店）",
+"category": "火锅",
+"district": "卓为城",
+"address": "大朗镇求富路长富西路268号",
+"price": 30,
+"drive_km": 6.1,
+"drive_min": null,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": "城莞",
+"hours": null,
+"letter": null,
+"tips": "配送较慢，外卖时可定位润城达充电站减少配送费（备注放南门外卖柜）",
+"tags": [
+"外卖可达"
+]
+},
+{
+"kind": "recommend",
+"name": "秦关面道",
+"category": "面食小吃",
+"district": "卓为城",
+"address": "大朗镇长富西路268号",
+"price": 20,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": "智汇城",
+"hours": null,
+"letter": "肉夹馍，牛腩面，凉皮，都没毛病",
+"tips": null,
+"tags": [
+"外卖可达"
+]
+},
+{
+"kind": "recommend",
+"name": "赖胖子肉蟹煲",
+"category": "快餐简餐",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息",
+"外卖可达"
+]
+},
+{
+"kind": "recommend",
+"name": "渝八两重庆鸡公煲",
+"category": "快餐简餐",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息",
+"外卖可达"
+]
+},
+{
+"kind": "recommend",
+"name": "李想大虾",
+"category": "火锅",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": null,
+"tips": null,
+"tags": [
+"待补充信息",
+"外卖可达"
+]
+},
+{
+"kind": "avoid",
+"name": "潮汕砂锅粥 海鲜 烧烤",
+"category": "粥",
+"district": null,
+"address": "大朗镇荔乡西路四巷2号101",
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "门面都是横幅拉的 海鲜粥难吃到老奶奶家了 一点海鲜味都没有 跟喝水没区别",
+"tips": null,
+"tags": []
+},
+{
+"kind": "avoid",
+"name": "潮客砂锅粥松木山店",
+"category": "粥",
+"district": "松木山",
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": "挂羊头卖狗肉 点的羊排送过来的不知道什么肉类 照片参考都是ai的 甚至不如自己下厨 点这家跟把钱丢海里没区别",
+"tips": "原表同时提到：大朗潮和兴砂锅粥",
+"tags": [
+"外卖可达"
+]
+},
+{
+"kind": "avoid",
+"name": "劳伦披萨",
+"category": "西餐/融合",
+"district": "松山湖园区",
+"address": "松山湖园区阿里山路15号14栋01号",
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "这个披萨更是恶心完了 说的罗勒脆鸡披萨 实则是肉夹馍加上鸡米花 跟赤石没有啥区别 避雷",
+"tips": null,
+"tags": []
+},
+{
+"kind": "avoid",
+"name": "淄博烧烤·相约东莞（里悦里店）",
+"category": "烧烤",
+"district": "里悦里",
+"address": "大朗镇松佛路168号121027室",
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "很难吃，肉烤的很干，羊排比我指头细，又贵又难吃，沪爷买了都觉得贵，烧烤做到这么难吃也是挺厉害的",
+"tips": null,
+"tags": []
+},
+{
+"kind": "avoid",
+"name": "一楼面档牛肉拉面",
+"category": "面食小吃",
+"district": "校内食堂",
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "想通肠胃的来",
+"tips": "校内食堂一楼",
+"tags": []
+},
+{
+"kind": "avoid",
+"name": "湘赣人家木桶饭",
+"category": "川湘菜",
+"district": "屏山村（校门口）",
+"address": "学校对面屏山村",
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": true,
+"delivery": false,
+"delivery_spot": null,
+"hours": null,
+"letter": "想去吃另一家木桶饭结果进错店了，拉完了，菜不好吃",
+"tips": null,
+"tags": [
+"校门口"
+]
+},
+{
+"kind": "avoid",
+"name": "贼上瘾鸡腿饭",
+"category": "快餐简餐",
+"district": null,
+"address": null,
+"price": null,
+"drive_km": null,
+"drive_min": null,
+"straight_km": null,
+"dine_in": false,
+"delivery": true,
+"delivery_spot": null,
+"hours": null,
+"letter": "难吃难吃难吃难吃",
+"tips": null,
+"tags": [
+"外卖可达"
+]
+}
+]
+}
