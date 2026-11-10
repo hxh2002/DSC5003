@@ -5,6 +5,7 @@ import AppIcon from '@/components/AppIcon.vue';
 import EntryCover from '@/components/EntryCover.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import CommentComposer from '@/components/entry/CommentComposer.vue';
 import AdminTaxonomyPanel from '@/components/AdminTaxonomyPanel.vue';
 import { useAuth } from '@/composables/useAuth.js';
 import { useTaxonomy } from '@/composables/useTaxonomy.js';
@@ -14,6 +15,7 @@ import { errorMessage } from '@/lib/errors.js';
 import { supabase } from '@/lib/supabase.js';
 import { pendingEntries, adminListUsers, reviewEntry, setFeatured, setUserBanned, setUserRole, setCommentHidden } from '@/services/admin.service.js';
 import { deleteEntry, siteStats } from '@/services/entries.service.js';
+import { editComment } from '@/services/interactions.service.js';
 import { IDENTITY_LABELS } from '@/lib/constants.js';
 import { formatRelative, formatDate, formatPrice, formatKm } from '@/lib/format.js';
 
@@ -44,6 +46,7 @@ const statusFilter = ref('');
 const kindFilter = ref('');
 const hiddenOnly = ref(false);
 const busy = ref(new Set());
+const editingComment = ref(null);
 const expanded = ref(new Set());
 const users = ref([]);
 const userPage = ref(0);
@@ -128,7 +131,7 @@ async function load(append = false) {
 watch(tab, () => {
   clearTimeout(searchTimer);
   query.value = ''; statusFilter.value = ''; kindFilter.value = ''; hiddenOnly.value = false;
-  rows.value = []; userPage.value = 0; expanded.value.clear();
+  rows.value = []; userPage.value = 0; expanded.value.clear(); editingComment.value = null;
   load();
 });
 watch(query, () => {
@@ -182,6 +185,15 @@ async function removeEntry(entry) {
   await perform(entry.id, async () => {
     await deleteEntry(entry.id); rows.value = rows.value.filter(e => e.id !== entry.id); total.value--;
     toast.success('已删除'); loadStats();
+  });
+}
+async function saveCommentEdit(comment, body) {
+  await perform(comment.id, async () => {
+    await editComment(comment.id, body);
+    comment.body = body.trim();
+    comment.edited_at = new Date().toISOString();
+    editingComment.value = null;
+    toast.success('评论已更新');
   });
 }
 async function toggleHidden(comment) {
@@ -291,7 +303,14 @@ function facts(e) {
         </template>
         <template v-else-if="tab === 'comments'">
           <EmptyState v-if="!rows.length" icon="chat" :title="hiddenOnly ? '没有已隐藏的评论' : '没有匹配的评论'" />
-          <ul v-else class="comment-list"><li v-for="c in rows" :key="c.id" class="cm card" :class="{ hidden: c.is_hidden, busy: busy.has(c.id) }"><div class="cm-head"><RouterLink :to="`/u/${c.user_id}`" class="who"><UserAvatar :src="c.author_avatar" :name="c.author_name" :size="28" /><strong>{{ c.author_name }}</strong></RouterLink><span v-if="c.author_role === 'admin'" class="badge badge-accent">管理员</span><span v-if="c.parent_id" class="badge">回复</span><span v-if="c.is_hidden" class="badge badge-danger">已隐藏</span><span class="spacer" /><span class="mono muted time">{{ formatRelative(c.created_at) }}</span></div><p class="body">{{ c.body }}</p><div class="cm-foot"><RouterLink :to="`/entry/${c.entry_id}`" class="entry-link" :class="{ avoid: c.entry_kind === 'avoid' }"><AppIcon :name="c.entry_kind === 'avoid' ? 'warning' : 'mail'" :size="14" /><span>{{ c.entry_name }}</span></RouterLink><span v-if="c.like_count" class="muted likes mono"><AppIcon name="heart" :size="13" />{{ c.like_count }}</span><span class="spacer" /><button class="btn btn-sm" :disabled="busy.has(c.id)" @click="toggleHidden(c)"><AppIcon name="eye" :size="15" />{{ c.is_hidden ? '恢复' : '隐藏' }}</button><button class="btn btn-sm btn-ghost btn-icon del" aria-label="删除" :disabled="busy.has(c.id)" @click="removeComment(c)"><AppIcon name="trash" :size="16" /></button></div></li></ul>
+          <ul v-else class="comment-list">
+            <li v-for="c in rows" :key="c.id" class="cm card" :class="{ hidden: c.is_hidden, busy: busy.has(c.id) }">
+              <div class="cm-head"><RouterLink :to="`/u/${c.user_id}`" class="who"><UserAvatar :src="c.author_avatar" :name="c.author_name" :size="28" /><strong>{{ c.author_name }}</strong></RouterLink><span v-if="c.author_role === 'admin'" class="badge badge-accent">管理员</span><span v-if="c.parent_id" class="badge">回复</span><span v-if="c.is_hidden" class="badge badge-danger">已隐藏</span><span v-if="c.edited_at" class="badge">已编辑</span><span class="spacer" /><span class="mono muted time">{{ formatRelative(c.created_at) }}</span></div>
+              <CommentComposer v-if="editingComment === c.id" compact cancelable submit-text="保存修改" :initial="c.body" :busy="busy.has(c.id)" class="cm-editor" @submit="body => saveCommentEdit(c, body)" @cancel="editingComment = null" />
+              <p v-else class="body">{{ c.body }}</p>
+              <div class="cm-foot"><RouterLink :to="`/entry/${c.entry_id}`" class="entry-link" :class="{ avoid: c.entry_kind === 'avoid' }"><AppIcon :name="c.entry_kind === 'avoid' ? 'warning' : 'mail'" :size="14" /><span>{{ c.entry_name }}</span></RouterLink><span v-if="c.like_count" class="muted likes mono"><AppIcon name="heart" :size="13" />{{ c.like_count }}</span><span class="spacer" /><button v-if="editingComment !== c.id" class="btn btn-sm" :disabled="busy.has(c.id)" @click="editingComment = c.id"><AppIcon name="edit" :size="15" />编辑</button><button class="btn btn-sm" :disabled="busy.has(c.id)" @click="toggleHidden(c)"><AppIcon name="eye" :size="15" />{{ c.is_hidden ? '恢复' : '隐藏' }}</button><button class="btn btn-sm btn-ghost btn-icon del" aria-label="删除" :disabled="busy.has(c.id)" @click="removeComment(c)"><AppIcon name="trash" :size="16" /></button></div>
+            </li>
+          </ul>
         </template>
         <template v-else-if="tab === 'users'">
           <EmptyState v-if="!filteredUsers.length" icon="user" title="没有匹配的用户" />

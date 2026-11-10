@@ -17,7 +17,7 @@ const props = defineProps({ id: { type: Number, default: null } });
 const { categories, districts, tags, load } = useTaxonomy();
 const { wide } = useViewport();
 const { user, account, isAdmin, isBanned } = useAuth();
-const initial = () => ({ kind: 'recommend', name: '', category_id: null, district_id: null, address: '', price: '', straight_km: '', drive_km: '', drive_min: '', dine_in: true, delivery: false, delivery_spot: '', hours: '', letter: '', tips: '', cover_url: '', tag_ids: [], status: 'published' });
+const initial = () => ({ kind: 'recommend', name: '', category_id: null, district_id: null, address: '', price: '', straight_km: '', drive_km: '', drive_min: '', dine_in: true, delivery: false, delivery_spot: '', hours: '', letter: '', tips: '', cover_url: '', tag_ids: [], status: 'published', is_featured: false });
 const form = reactive(initial());
 const isEdit = computed(() => Boolean(props.id));
 const avoid = computed(() => form.kind === 'avoid');
@@ -84,6 +84,10 @@ function go(next) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function toggleTag(id) { form.tag_ids = form.tag_ids.includes(id) ? form.tag_ids.filter(t => t !== id) : [...form.tag_ids, id]; }
+function setStatus(status) {
+  form.status = status;
+  if (status !== 'published') form.is_featured = false;
+}
 async function onPhotos(event) {
   const files = [...(event.target.files || [])];
   event.target.value = '';
@@ -151,6 +155,11 @@ onBeforeUnmount(() => { clearTimeout(draftTimer); photos.value.forEach(p => p.pr
       <h2 class="serif">{{ result.status === 'published' ? '已发布' : '已投递，等待审核' }}</h2><p class="mono muted">No.{{ String(result.id).padStart(3, '0') }} · {{ result.name }}</p><div class="result-actions"><RouterLink :to="`/entry/${result.id}`" class="btn btn-primary btn-lg">查看</RouterLink><button class="btn btn-lg" @click="again">再写一封</button></div>
     </section>
     <template v-else>
+      <div v-if="isAdmin && isEdit" class="admin-edit-note">
+        <AppIcon name="shield" :size="18" />
+        <span><strong>管理员修订</strong> · 可修改全部店铺资料、推荐内容、标签和照片，原作者与发布时间保持不变。</span>
+        <span v-if="original?.author_name" class="admin-author">原作者：{{ original.author_name }}</span>
+      </div>
       <header class="head"><div><p class="eyebrow">{{ isEdit ? 'Revision' : 'Field Notes · 投稿' }}</p><h1 class="title">{{ isEdit ? '修改' : '写' }}{{ KIND_LABELS[form.kind] }}</h1></div><div class="kind-switch" :class="{ right: avoid }" role="radiogroup" aria-label="类型"><span class="thumb" /><button v-for="kind in ['recommend', 'avoid']" :key="kind" type="button" role="radio" class="opt" :class="{ on: form.kind === kind }" :aria-checked="form.kind === kind" @click="form.kind = kind"><AppIcon :name="kind === 'recommend' ? 'mail' : 'warning'" :size="16" />{{ KIND_LABELS[kind] }}</button></div></header>
       <div v-if="draft" class="draft-bar"><AppIcon name="mail" :size="16" /><span>未写完的信 {{ draft.form.name ? `·「${draft.form.name}」` : '' }}</span><span class="spacer" /><button type="button" class="btn btn-sm btn-ghost" @click="discardDraft">丢弃</button><button type="button" class="btn btn-sm btn-ink" @click="restoreDraft">恢复</button></div>
       <div v-if="original?.status === 'rejected'" class="reject"><span class="stamp">退回</span><div><strong>未通过审核</strong><p>{{ original.reject_reason }}</p></div></div>
@@ -163,7 +172,11 @@ onBeforeUnmount(() => { clearTimeout(draftTimer); photos.value.forEach(p => p.pr
             <div class="field photos-field"><span class="field-label">照片</span><ul class="photo-grid"><li v-for="(photo, index) in photos" :key="photo.key" class="tile" :class="{ selected: selected === photo.key }" :draggable="!photo.uploading" @dragstart="dragging = photo.key" @dragenter.prevent="dragging && movePhoto(dragging, index)" @dragover.prevent @dragend="dragging = null" @drop.prevent="dragging = null"><button type="button" class="tile-btn" :aria-label="`第 ${index + 1} 张`" :aria-pressed="selected === photo.key" @click="selected = selected === photo.key ? null : photo.key"><img :src="photo.url || photo.preview" alt="" /></button><span v-if="index === 0" class="cover-tag">封面</span><span v-if="photo.uploading" class="photo-busy"><span class="spin" /></span><button type="button" class="remove" aria-label="移除" @click="removePhoto(photo.key)"><AppIcon name="x" :size="14" /></button></li><li v-if="photos.length < 9" class="tile"><button type="button" class="add" @click="photoInput?.click()"><AppIcon name="camera" :size="24" /><span class="mono">{{ photos.length }}/9</span></button></li></ul><input ref="photoInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden @change="onPhotos" /><div v-if="selectedIndex !== -1" class="tools"><button type="button" class="btn btn-sm" :disabled="selectedIndex === 0" @click="movePhoto(selected, 0)">设为封面</button><button type="button" class="btn btn-sm" :disabled="selectedIndex === 0" @click="movePhoto(selected, selectedIndex - 1)">前移</button><button type="button" class="btn btn-sm" :disabled="selectedIndex === photos.length - 1" @click="movePhoto(selected, selectedIndex + 1)">后移</button></div></div>
           </section>
           <div v-if="!wide && step === 4" class="mobile-preview"><SubmitLetterPreview :entry="preview" :author-name="account?.display_name" /></div>
-          <section v-if="isAdmin && (wide || step === 4)" class="sec panel"><h2 v-if="wide" class="sec-title"><span class="sec-no mono">04</span>状态</h2><div class="chips"><button v-for="status in ['published', 'pending', ...(original?.status === 'rejected' ? ['rejected'] : [])]" :key="status" type="button" class="chip" :aria-pressed="form.status === status" @click="form.status = status">{{ { published: '已发布', pending: '待审核', rejected: '未通过' }[status] }}</button></div></section>
+          <section v-if="isAdmin && (wide || step === 4)" class="sec panel admin-state">
+            <h2 v-if="wide" class="sec-title"><span class="sec-no mono">04</span>发布管理</h2>
+            <div class="field"><span class="field-label">状态</span><div class="chips"><button v-for="status in ['published', 'pending', ...(original?.status === 'rejected' ? ['rejected'] : [])]" :key="status" type="button" class="chip" :aria-pressed="form.status === status" @click="setStatus(status)">{{ { published: '已发布', pending: '待审核', rejected: '未通过' }[status] }}</button></div></div>
+            <div class="field"><span class="field-label">首页展示</span><div class="chips"><button type="button" class="chip" :aria-pressed="form.is_featured" :disabled="form.status !== 'published'" @click="form.is_featured = !form.is_featured"><AppIcon name="star" :size="14" />{{ form.is_featured ? '已设为精选' : '设为精选' }}</button></div></div>
+          </section>
           <div v-if="wide" class="submit-row"><RouterLink v-if="isEdit" :to="`/entry/${id}`" class="btn btn-lg btn-ghost">取消</RouterLink><span class="spacer" /><button type="submit" class="btn btn-primary btn-lg seal-btn" :disabled="saving || uploading"><AppIcon name="mail" :size="18" />{{ saving ? '提交中…' : isAdmin ? (form.status === 'published' ? '发布' : '保存') : isEdit ? '重新投递' : '封缄投递' }}</button></div>
         </form>
         <aside v-if="wide" class="aside"><div class="aside-inner"><p class="eyebrow aside-label">Preview</p><SubmitLetterPreview :entry="preview" :author-name="account?.display_name" /></div></aside>
@@ -177,6 +190,11 @@ onBeforeUnmount(() => { clearTimeout(draftTimer); photos.value.forEach(p => p.pr
 .submit { padding-top: clamp(20px, 4vw, 40px); padding-bottom: 48px; }
 .submit.avoid { --accent: var(--danger); --accent-ink: var(--danger); --accent-soft: var(--danger-soft); --accent-wash: var(--danger-soft); }
 .state { padding-block: 64px; }
+.admin-edit-note { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 20px; padding: 12px 16px; border: 1px solid var(--accent-soft); border-radius: var(--radius-md); background: var(--accent-wash); color: var(--accent-ink); font-size: var(--fs-sm); }
+.admin-edit-note > svg { flex-shrink: 0; }
+.admin-author { margin-left: auto; color: var(--ink-2); font-size: var(--fs-xs); }
+.admin-state { display: grid; gap: 18px; }
+.admin-state .sec-title { margin-bottom: 0; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; margin-bottom: 24px; }
 .title { font-size: var(--fs-2xl); margin-top: 4px; }
 .avoid .title { color: var(--danger); }

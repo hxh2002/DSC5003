@@ -19,6 +19,7 @@ const props = defineProps({
 const emit = defineEmits(['like', 'reply', 'edit', 'delete', 'hide']);
 const editing = ref(false);
 const isMe = computed(() => Boolean(props.meId && props.comment.user_id === props.meId));
+const canEdit = computed(() => isMe.value || props.isAdmin);
 function submitEdit(body) { emit('edit', body, () => { editing.value = false; }); }
 </script>
 
@@ -36,13 +37,13 @@ function submitEdit(body) { emit('edit', body, () => { editing.value = false; })
         <span v-if="comment.edited_at" class="edited" :title="formatDate(comment.edited_at)">已编辑</span>
         <span v-if="comment.is_hidden" class="badge badge-amber tiny"><AppIcon name="eyeOff" :size="11" />已隐藏</span>
       </header>
-      <CommentComposer v-if="editing" compact cancelable submit-text="保存" :initial="comment.body" :busy="busy" @submit="submitEdit" @cancel="editing = false" />
+      <CommentComposer v-if="editing && canEdit" compact cancelable submit-text="保存" :initial="comment.body" :busy="busy" @submit="submitEdit" @cancel="editing = false" />
       <p v-else class="body">{{ comment.body }}</p>
-      <footer v-if="!editing" class="actions">
+      <footer v-if="!editing || !canEdit" class="actions">
         <button type="button" class="act like" :class="{ on: comment.liked_by_me }" :aria-pressed="comment.liked_by_me" @click="emit('like')"><AppIcon name="thumb" :size="15" /><span v-if="comment.like_count" class="mono">{{ comment.like_count }}</span></button>
         <button v-if="canReply" type="button" class="act" @click="emit('reply')"><AppIcon name="reply" :size="15" />回复</button>
         <span class="spacer" />
-        <button v-if="isMe" type="button" class="act" @click="editing = true"><AppIcon name="edit" :size="14" />编辑</button>
+        <button v-if="canEdit" type="button" class="act" @click="editing = true"><AppIcon name="edit" :size="14" />{{ !isMe && isAdmin ? '管理编辑' : '编辑' }}</button>
         <button v-if="isAdmin" type="button" class="act" @click="emit('hide', !comment.is_hidden)"><AppIcon :name="comment.is_hidden ? 'eye' : 'eyeOff'" :size="14" />{{ comment.is_hidden ? '恢复' : '隐藏' }}</button>
         <button v-if="isMe || isAdmin" type="button" class="act danger" @click="emit('delete')"><AppIcon name="trash" :size="14" />删除</button>
       </footer>

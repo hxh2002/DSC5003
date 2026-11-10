@@ -129,6 +129,7 @@ function startReply(c) {
 }
 
 async function edit(c, body, done) {
+  if (!isAdmin.value && (isBanned.value || c.user_id !== meId.value)) return;
   busyId.value = c.id;
   try {
     await editComment(c.id, body);

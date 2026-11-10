@@ -261,7 +261,7 @@ function goComment() {
             <AppIcon name="heart" :size="17" class="heart" />{{ fav ? '已收藏' : '收藏' }}<span v-if="entry.favorite_count" class="mono fav-n">{{ entry.favorite_count }}</span>
           </button>
           <button type="button" class="btn" @click="share"><AppIcon name="share" :size="16" />分享</button>
-          <RouterLink v-if="canEdit" :to="`/entry/${entry.id}/edit`" class="btn btn-ghost"><AppIcon name="edit" :size="16" />编辑</RouterLink>
+          <RouterLink v-if="canEdit" :to="`/entry/${entry.id}/edit`" class="btn btn-ghost"><AppIcon :name="isAdmin ? 'shield' : 'edit'" :size="16" />{{ isAdmin ? '管理编辑' : '编辑' }}</RouterLink>
         </div>
       </header>
 
@@ -300,7 +300,7 @@ function goComment() {
       />
 
       <!-- 竖屏底部操作栏 -->
-      <nav class="action-bar" aria-label="操作">
+      <nav class="action-bar" :class="{ 'with-admin': isAdmin }" aria-label="操作">
         <button type="button" class="ab-btn" :class="{ on: fav, pop: favPop }" @click="toggleFav">
           <AppIcon name="heart" :size="20" class="heart" /><span>{{ fav ? '已收藏' : '收藏' }}</span>
         </button>
@@ -311,6 +311,7 @@ function goComment() {
           <AppIcon name="chat" :size="20" /><span>评论<template v-if="entry.comment_count"> {{ entry.comment_count }}</template></span>
         </button>
         <button type="button" class="ab-btn" @click="share"><AppIcon name="share" :size="20" /><span>分享</span></button>
+        <RouterLink v-if="isAdmin" :to="`/entry/${entry.id}/edit`" class="ab-btn admin-edit"><AppIcon name="shield" :size="20" /><span>管理编辑</span></RouterLink>
       </nav>
     </article>
   </div>
@@ -562,6 +563,13 @@ function goComment() {
   }
   .head-actions {
     display: none;
+  }
+  .action-bar.with-admin {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .admin-edit {
+    color: var(--accent-ink);
+    background: var(--accent-wash);
   }
   .action-bar {
     position: fixed;
