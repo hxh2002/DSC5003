@@ -1,1 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vercel/
+
+# Local environment and credentials (keep the template)
+.env
+.env.*
+!.env.example
+
+# QA artifacts and local tooling
+.qa/
+.trae-html-share-packages/
+.cache/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.tsbuildinfo
+supabase/.temp/
+supabase/.branches/
+
+# OS and editor files
 .DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo

@@ -49,7 +49,7 @@ const codeHint = computed(() => ({
 
 const valid = computed(
   () =>
-    (mode.value === 'bootstrap' || codeState.value === 'ok') &&
+    (mode.value === 'bootstrap' || (mode.value === 'required' && code.value.length === 8 && codeState.value === 'ok')) &&
     name.value.trim().length > 0 &&
     name.value.trim().length <= 24 &&
     EMAIL_RE.test(email.value.trim()) &&
@@ -61,19 +61,22 @@ let timer = null;
 let seq = 0;
 function checkCode(immediate = false) {
   clearTimeout(timer);
+  const id = ++seq;
   const current = code.value;
   if (mode.value !== 'required' || current.length < 8) {
     codeState.value = '';
     return;
   }
   codeState.value = 'checking';
-  const id = ++seq;
   timer = setTimeout(async () => {
     try {
       const status = await inviteStatus(current);
       if (id !== seq) return;
       if (status === 'bootstrap') {
         mode.value = 'bootstrap';
+        codeState.value = '';
+      } else if (status === 'required') {
+        mode.value = 'required';
         codeState.value = '';
       } else {
         codeState.value = status === 'ok' || status === 'exhausted' ? status : 'invalid';
@@ -93,7 +96,7 @@ watch(code, (v) => {
     return;
   }
   checkCode();
-});
+}, { flush: 'sync' });
 
 onMounted(async () => {
   try {
@@ -103,13 +106,25 @@ onMounted(async () => {
   }
   if (code.value) checkCode(true);
 });
-onBeforeUnmount(() => clearTimeout(timer));
+onBeforeUnmount(() => {
+  clearTimeout(timer);
+  seq++;
+});
 
 async function submit() {
   touched.value = { code: true, name: true, email: true, password: true, confirm: true };
   if (!valid.value || busy.value) return;
   busy.value = true;
   try {
+    const status = await inviteStatus(mode.value === 'bootstrap' ? null : code.value);
+    if (status === 'bootstrap') {
+      mode.value = 'bootstrap';
+      codeState.value = '';
+    } else {
+      mode.value = 'required';
+      codeState.value = status === 'ok' || status === 'exhausted' || status === 'invalid' ? status : '';
+      if (codeState.value !== 'ok') return;
+    }
     const data = await signUp({
       email: email.value,
       password: password.value,
