@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase.js';
 import { validateImage } from '@/lib/image.js';
 
 // 列表查询（带筛选、排序、分页）
-export async function listEntries({ kind, q, authorId, categoryId, districtId, area, tagIds, mode, priceMax, kmMax, sort, limit, offset }) {
+export async function listEntries({ kind, q, authorId, categoryId, districtId, area, tagIds, mode, priceMax, kmMax, featured, sort, limit, offset }) {
   let qb = supabase.from('entry_cards').select('*', { count: 'exact' });
 
   qb = qb.eq('kind', kind || 'recommend').eq('status', 'published');
@@ -12,6 +12,7 @@ export async function listEntries({ kind, q, authorId, categoryId, districtId, a
   if (categoryId) qb = qb.eq('category_id', categoryId);
   if (districtId) qb = qb.eq('district_id', districtId);
   if (area) qb = qb.eq('area', area);
+  if (featured != null) qb = qb.eq('is_featured', featured);
   if (tagIds?.length) qb = qb.contains('tag_ids', tagIds);
   if (mode === 'dine_in') qb = qb.eq('dine_in', true);
   if (mode === 'delivery') qb = qb.eq('delivery', true);
@@ -20,7 +21,7 @@ export async function listEntries({ kind, q, authorId, categoryId, districtId, a
 
   switch (sort) {
     case 'rating':
-      qb = qb.order('rating_avg', { ascending: false }).order('rating_count', { ascending: false });
+      qb = qb.order('rating_avg', { ascending: false, nullsFirst: false }).order('rating_count', { ascending: false });
       break;
     case 'rating_count':
       qb = qb.order('rating_count', { ascending: false });
@@ -72,6 +73,47 @@ export async function featuredEntry() {
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+// 首页只展示公开条目的未隐藏评论，管理员也遵循相同过滤。
+export async function latestPublicComments({ limit = 6 } = {}) {
+  const { data, error } = await supabase
+    .from('comments')
+    .select('id,entry_id,body,created_at,author:profiles!comments_user_id_fkey(display_name,avatar_url),entry:entries!inner(name,kind,status)')
+    .eq('is_hidden', false)
+    .eq('entry.status', 'published')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data || []).map(({ author, entry, ...comment }) => ({
+    ...comment,
+    author_name: author?.display_name || '研究员',
+    author_avatar: author?.avatar_url,
+    entry_name: entry.name,
+    entry_kind: entry.kind
+  }));
+}
+
+// 每批只读取 1000 条已发布推荐的商圈并累计数量，不依赖 PostgREST 聚合或额外 RPC。
+export async function areaCounts() {
+  const pageSize = 1000;
+  const counts = new Map();
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from('entry_cards')
+      .select('area')
+      .eq('status', 'published')
+      .eq('kind', 'recommend')
+      .order('id')
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    const rows = data || [];
+    for (const { area } of rows) {
+      if (area) counts.set(area, (counts.get(area) || 0) + 1);
+    }
+    if (rows.length < pageSize) break;
+  }
+  return Array.from(counts, ([area, count]) => ({ area, count })).sort((a, b) => b.count - a.count);
 }
 
 // 保存条目（新建 / 编辑），返回 id

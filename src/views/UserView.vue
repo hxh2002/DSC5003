@@ -1,14 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import UserAvatar from '@/components/UserAvatar.vue';
+import ResearcherHeader from '@/components/ResearcherHeader.vue';
 import EntryCard from '@/components/entry/EntryCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import { useAuth } from '@/composables/useAuth.js';
 import { listEntries } from '@/services/entries.service.js';
 import { supabase } from '@/lib/supabase.js';
-import { IDENTITY_LABELS } from '@/lib/constants.js';
-import { formatDate } from '@/lib/format.js';
 import { toast } from '@/composables/useToast.js';
 import { errorMessage } from '@/lib/errors.js';
 
@@ -51,18 +49,11 @@ watch(() => route.params.id, async (id) => {
       <EmptyState v-else-if="!profile" icon="user" title="用户不存在" />
 
       <template v-else>
-        <header class="profile card">
-          <UserAvatar :src="profile.avatar_url" :name="profile.display_name" :size="80" />
-          <div class="info">
-            <h1 class="name serif">{{ profile.display_name || '研究员' }}</h1>
-            <div class="badges">
-              <span v-if="profile.role === 'admin'" class="badge badge-accent">管理员</span>
-              <span v-if="profile.identity" class="badge">{{ IDENTITY_LABELS[profile.identity] || profile.identity }}</span>
-            </div>
-            <p v-if="profile.bio" class="bio">{{ profile.bio }}</p>
-            <p class="muted joined">加入于 {{ formatDate(profile.created_at) }}</p>
+        <ResearcherHeader :profile="profile" class="profile">
+          <div class="stats">
+            <div class="stat"><b>{{ entries.length }}</b><span>推荐信</span></div>
           </div>
-        </header>
+        </ResearcherHeader>
 
         <section class="entries">
           <h2 class="serif sec-title">{{ isMe ? '我的' : 'TA 的' }}推荐 ({{ entries.length }})</h2>
@@ -78,12 +69,11 @@ watch(() => route.params.id, async (id) => {
 
 <style scoped>
 .user-page { padding: clamp(20px, 4vw, 40px) 0 80px; }
-.profile { display: flex; gap: 20px; padding: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 32px; }
-.info { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 6px; }
-.name { font-size: var(--fs-xl); }
-.badges { display: flex; gap: 6px; }
-.bio { font-size: var(--fs-sm); color: var(--ink-2); }
-.joined { font-size: var(--fs-xs); }
+.profile { margin-bottom: 32px; }
+.stats { display: flex; }
+.stat { padding: 16px 32px; text-align: center; }
+.stat b { display: block; font-size: var(--fs-xl); font-family: var(--font-serif); color: var(--accent); }
+.stat span { font-size: var(--fs-xs); color: var(--ink-3); }
 .sec-title { font-size: var(--fs-lg); margin-bottom: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .loading { text-align: center; padding: 48px; color: var(--ink-3); }

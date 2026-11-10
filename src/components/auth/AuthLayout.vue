@@ -1,6 +1,8 @@
 <script setup>
+import AppIcon from '@/components/AppIcon.vue';
 import BrandLogo from '@/components/BrandLogo.vue';
 import ThemeToggle from '@/components/ThemeToggle.vue';
+import AuthArt from './AuthArt.vue';
 
 defineProps({
   eyebrow: String,
@@ -9,85 +11,126 @@ defineProps({
 </script>
 
 <template>
-  <div class="auth-page">
-    <div class="auth-bg" aria-hidden="true" />
-    <div class="auth-shell">
-      <header class="auth-head">
-        <RouterLink to="/" class="brand-link">
-          <BrandLogo :height="26" />
+  <div class="auth">
+    <aside class="art-side">
+      <AuthArt />
+    </aside>
+    <section class="form-side">
+      <header class="bar">
+        <RouterLink to="/" class="btn btn-ghost btn-sm back">
+          <AppIcon name="arrowLeft" :size="16" />
+          首页
         </RouterLink>
         <ThemeToggle />
       </header>
 
-      <main class="auth-card card">
-        <div v-if="eyebrow" class="eyebrow">{{ eyebrow }}</div>
-        <h1 v-if="title" class="title serif">{{ title }}</h1>
-        <slot name="badge" />
-        <slot />
-        <div v-if="$slots.footer" class="foot">
-          <slot name="footer" />
+      <div class="compact">
+        <BrandLogo :height="26" />
+        <span class="compact-divider" aria-hidden="true" />
+        <span class="serif compact-title">美食研究计划</span>
+      </div>
+
+      <main class="form-wrap">
+        <div v-if="eyebrow || title || $slots.badge" class="heading rise">
+          <span v-if="eyebrow" class="eyebrow">{{ eyebrow }}</span>
+          <h1 v-if="title">{{ title }}</h1>
+          <slot name="badge" />
         </div>
+        <slot />
       </main>
 
-      <p class="muted hint">
-        香港城市大学（东莞）周边美食研究计划 · 仅供研究交流
-      </p>
-    </div>
+      <footer v-if="$slots.footer" class="foot">
+        <slot name="footer" />
+      </footer>
+    </section>
   </div>
 </template>
 
 <style scoped>
-.auth-page {
-  min-height: 100dvh;
+.auth {
   display: grid;
-  place-items: center;
-  padding: 24px 16px;
-  position: relative;
+  grid-template-columns: 1fr;
+  min-height: 100dvh;
 }
-.auth-bg {
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 50%),
-    radial-gradient(circle at 80% 90%, color-mix(in srgb, var(--olive) 8%, transparent), transparent 50%);
-  pointer-events: none;
-}
-.auth-shell {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 440px;
+.art-side { display: none; }
+.form-side {
+  min-width: 0;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) clamp(16px, 5vw, 48px) calc(24px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  position: relative;
 }
-.auth-head {
+.bar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  width: 100%;
+  align-items: center;
+  min-height: 44px;
 }
-.brand-link { display: inline-flex; }
-.auth-card {
-  width: 100%;
-  padding: clamp(24px, 5vw, 36px);
+.back {
+  height: 40px;
+  color: var(--ink-2);
+  margin-left: -8px;
+}
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0 8px;
+}
+.compact-divider {
+  background: var(--line-strong);
+  width: 1px;
+  height: 20px;
+}
+.compact-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.form-wrap {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  flex: 1;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 0;
 }
-.title {
-  font-size: var(--fs-xl);
-  margin-top: -4px;
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.heading h1 {
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
 }
 .foot {
-  margin-top: 4px;
   text-align: center;
+  width: 100%;
+  max-width: 420px;
   font-size: var(--fs-sm);
-  color: var(--ink-2);
+  color: var(--ink-3);
+  margin: 0 auto;
+  padding-top: 12px;
 }
-.hint {
-  font-size: var(--fs-xs);
-  text-align: center;
+@media (min-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 1.1fr) minmax(420px, 1fr); }
+  .art-side {
+    display: block;
+    height: 100dvh;
+    position: sticky;
+    top: 0;
+  }
+  .compact { display: none; }
+  .form-side { padding-top: 20px; }
+}
+@media (max-height: 520px) {
+  .form-wrap { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heading { animation: none; }
 }
 </style>
