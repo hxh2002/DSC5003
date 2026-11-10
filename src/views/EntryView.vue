@@ -10,6 +10,7 @@ import InfoCard from '@/components/entry/InfoCard.vue';
 import RatingPanel from '@/components/entry/RatingPanel.vue';
 import MyRating from '@/components/entry/MyRating.vue';
 import CommentThread from '@/components/entry/CommentThread.vue';
+import EntrySupplements from '@/components/entry/EntrySupplements.vue';
 import { useAuth } from '@/composables/useAuth.js';
 import { toast } from '@/composables/useToast.js';
 import { errorMessage } from '@/lib/errors.js';
@@ -60,30 +61,40 @@ async function loadPersonal() {
   fav.value = f.status === 'fulfilled' ? f.value : false;
 }
 
+let loadVersion = 0;
 async function load() {
+  const version = ++loadVersion;
+  const id = props.id;
   loading.value = true;
   error.value = '';
+  entry.value = null;
   try {
-    entry.value = await getEntry(props.id);
+    const fresh = await getEntry(id);
+    if (version !== loadVersion) return;
+    entry.value = fresh;
     if (entry.value) {
       document.title = `${entry.value.name} · 美食研究计划`;
       const [dist] = await Promise.allSettled([getRatingDistribution(props.id), loadPersonal()]);
+      if (version !== loadVersion) return;
       if (dist.status === 'fulfilled') distribution.value = dist.value;
     }
   } catch (e) {
-    error.value = errorMessage(e);
+    if (version === loadVersion) error.value = errorMessage(e);
   } finally {
-    loading.value = false;
+    if (version === loadVersion) loading.value = false;
   }
-  if (entry.value && route.hash === '#comments') {
+  if (version === loadVersion && entry.value && route.hash === '#comments') {
     await nextTick();
     setTimeout(() => document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
   }
 }
 
 async function refreshStats() {
+  const id = props.id;
+  const version = loadVersion;
   try {
-    const [fresh, dist] = await Promise.all([getEntry(props.id), getRatingDistribution(props.id)]);
+    const [fresh, dist] = await Promise.all([getEntry(id), getRatingDistribution(id)]);
+    if (id !== props.id || version !== loadVersion) return;
     if (fresh) entry.value = fresh;
     distribution.value = dist;
   } catch {
@@ -277,6 +288,8 @@ function goComment() {
 
       <LetterCard :entry="entry" class="a-letter" />
 
+      <EntrySupplements :key="id" :entry-id="id" :open="isPublished && entry.id === id" class="a-supplements" />
+
       <CommentThread
         ref="thread"
         class="a-comments"
@@ -318,8 +331,9 @@ function goComment() {
     'head side'
     'gallery side'
     'letter side'
+    'supplements side'
     'comments side';
-  grid-template-rows: auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto 1fr;
   column-gap: clamp(28px, 4vw, 56px);
   row-gap: 28px;
   align-items: start;
@@ -335,6 +349,9 @@ function goComment() {
 }
 .a-letter {
   grid-area: letter;
+}
+.a-supplements {
+  grid-area: supplements;
 }
 .a-comments {
   grid-area: comments;
@@ -530,6 +547,7 @@ function goComment() {
       'head'
       'side'
       'letter'
+      'supplements'
       'comments';
     grid-template-rows: none;
     row-gap: 20px;
