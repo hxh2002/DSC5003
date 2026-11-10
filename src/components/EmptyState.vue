@@ -2,7 +2,7 @@
 import AppIcon from './AppIcon.vue';
 
 defineProps({
-  icon: String,
+  icon: { type: String, default: 'bowl' },
   title: String,
   text: String
 });
@@ -10,44 +10,16 @@ defineProps({
 
 <template>
   <div class="empty">
-    <div class="ico">
-      <AppIcon :name="icon || 'compass'" :size="28" />
-    </div>
-    <h3 v-if="title" class="serif">{{ title }}</h3>
+    <span class="empty-icon"><AppIcon :name="icon" :size="28" /></span>
+    <h4 v-if="title">{{ title }}</h4>
     <p v-if="text" class="muted">{{ text }}</p>
-    <div v-if="$slots.default" class="slots">
-      <slot />
-    </div>
+    <div v-if="$slots.default" class="empty-actions"><slot /></div>
   </div>
 </template>
 
 <style scoped>
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 48px 20px;
-  text-align: center;
-}
-.ico {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--ink-3);
-  margin-bottom: 4px;
-}
-h3 {
-  font-size: var(--fs-lg);
-}
-p {
-  font-size: var(--fs-sm);
-  max-width: 360px;
-}
-.slots {
-  margin-top: 8px;
-}
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 48px 16px; text-align: center; }
+.empty-icon { display: grid; place-items: center; width: 64px; height: 64px; border: 1px dashed var(--line-strong); border-radius: 50%; color: var(--ink-3); margin-bottom: 4px; }
+.empty h4 { font-size: var(--fs-md); }
+.empty-actions { margin-top: 8px; }
 </style>

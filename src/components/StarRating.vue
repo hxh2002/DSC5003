@@ -1,80 +1,50 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
   value: { type: [Number, String], default: 0 },
+  modelValue: { type: Number, default: undefined },
+  interactive: Boolean,
+  readOnly: { type: Boolean, default: true },
   size: { type: [Number, String], default: 16 },
   max: { type: Number, default: 5 },
-  readOnly: { type: Boolean, default: true },
   showValue: Boolean
 });
-
-const emit = defineEmits(['update:value']);
-
-const stars = computed(() => Array.from({ length: props.max }, (_, i) => i + 1));
-const v = computed(() => Number(props.value) || 0);
-
+const emit = defineEmits(['update:modelValue', 'update:value']);
+const hover = ref(0);
+const bump = ref(0);
+const editable = computed(() => props.interactive || !props.readOnly);
+const current = computed(() => Number(props.modelValue ?? props.value) || 0);
+const display = computed(() => editable.value ? hover.value || current.value : current.value);
 function set(n) {
-  if (props.readOnly) return;
-  emit('update:value', n);
+  if (!editable.value) return;
+  const value = n === current.value ? 0 : n;
+  emit('update:modelValue', value);
+  emit('update:value', value);
+  bump.value = n;
+  setTimeout(() => { bump.value = 0; }, 360);
 }
 </script>
 
 <template>
-  <span class="rating" :class="{ interactive: !readOnly }">
-    <button
-      v-for="n in stars"
-      :key="n"
-      type="button"
-      class="star"
-      :class="{ on: n <= Math.round(v), half: n - 0.5 <= v && n > v }"
-      :disabled="readOnly"
-      :aria-label="`${n} 星`"
-      :style="{ width: typeof size === 'number' ? size + 'px' : size, height: typeof size === 'number' ? size + 'px' : size }"
-      @click="set(n)"
-    >
-      <svg viewBox="0 0 24 24" :width="size" :height="size">
-        <defs>
-          <linearGradient :id="`half-${n}`">
-            <stop offset="50%" stop-color="var(--star)" />
-            <stop offset="50%" stop-color="var(--star-empty)" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M12 3.5 14.9 9l6 .9-4.3 4.2 1 6-5.6-3-5.6 3 1-6L3.1 9.9l6-.9L12 3.5Z"
-          :fill="n <= Math.round(v) ? 'var(--star)' : n - 0.5 <= v ? `url(#half-${n})` : 'var(--star-empty)'"
-          stroke="none"
-        />
-      </svg>
-    </button>
-    <span v-if="showValue" class="val mono">{{ v.toFixed(1) }}</span>
+  <span class="stars" :class="{ interactive: editable }" :role="editable ? 'group' : 'img'" :aria-label="`${current} 星`" @mouseleave="hover = 0">
+    <component :is="editable ? 'button' : 'span'" v-for="n in max" :key="n" class="star" :class="{ bump: bump === n }" :type="editable ? 'button' : undefined" :aria-label="editable ? `${n} 星` : undefined" :aria-pressed="editable ? current === n : undefined" @mouseenter="editable && (hover = n)" @focus="editable && (hover = n)" @blur="hover = 0" @click="set(n)">
+      <AppIcon name="star" :size="size" class="base" />
+      <span class="fill" :style="{ width: `${Math.max(0, Math.min(1, display - (n - 1))) * 100}%` }"><AppIcon name="star" :size="size" /></span>
+    </component>
+    <span v-if="showValue" class="val mono">{{ current.toFixed(1) }}</span>
   </span>
 </template>
 
 <style scoped>
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-}
-.star {
-  display: inline-grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: default;
-}
-.interactive .star {
-  cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease-spring);
-}
-.interactive .star:hover {
-  transform: scale(1.2);
-}
-.val {
-  margin-left: 6px;
-  font-size: var(--fs-sm);
-  color: var(--ink-2);
-}
+.stars { display: inline-flex; align-items: center; gap: 2px; line-height: 0; }
+.star { position: relative; display: inline-block; color: var(--star-empty); background: none; border: 0; padding: 0; }
+.star :deep(svg) { fill: currentColor; stroke: none; }
+.fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--star); }
+.interactive .star { cursor: pointer; padding: 4px; transition: transform var(--dur-fast) var(--ease-spring); }
+.interactive .fill { inset: 4px auto 4px 4px; }
+.interactive .star:hover { transform: scale(1.15); }
+.star.bump { animation: pop .36s var(--ease-spring); }
+.val { margin-left: 6px; font-size: var(--fs-sm); color: var(--ink-2); }
 </style>

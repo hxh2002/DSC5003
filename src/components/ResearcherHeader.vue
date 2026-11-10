@@ -3,7 +3,10 @@ import { computed } from 'vue';
 import AppIcon from '@/components/AppIcon.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { IDENTITY_LABELS } from '@/lib/constants.js';
-import { formatDate } from '@/lib/format.js';
+const joinedDate = (iso) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '' : `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+};
 
 const props = defineProps({
   profile: { type: Object, required: true },
@@ -25,7 +28,7 @@ const identity = computed(() => IDENTITY_LABELS[props.profile.identity] || props
         <div class="rh-meta row wrap">
           <span v-if="profile.role === 'admin'" class="badge badge-accent"><AppIcon name="shield" :size="12" />管理员</span>
           <span v-if="identity" class="badge">{{ identity }}</span>
-          <span v-if="profile.created_at" class="mono joined">加入于 {{ formatDate(profile.created_at) }}</span>
+          <span v-if="profile.created_at" class="mono joined">加入于 {{ joinedDate(profile.created_at) }}</span>
         </div>
         <slot name="details" />
         <p v-if="profile.bio" class="rh-bio">{{ profile.bio }}</p>

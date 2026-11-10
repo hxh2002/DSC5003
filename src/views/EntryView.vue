@@ -13,7 +13,7 @@ import CommentThread from '@/components/entry/CommentThread.vue';
 import { useAuth } from '@/composables/useAuth.js';
 import { toast } from '@/composables/useToast.js';
 import { errorMessage } from '@/lib/errors.js';
-import { formatDate, formatScore, serialNo } from '@/lib/format.js';
+import { formatDate, formatScore } from '@/lib/format.js';
 import { KIND_LABELS, STATUS_LABELS } from '@/lib/constants.js';
 import { getEntry } from '@/services/entries.service.js';
 import { deleteRating, getMyRating, getRatingDistribution, isFavorite, saveRating, setFavorite } from '@/services/interactions.service.js';
@@ -232,7 +232,7 @@ function goComment() {
         </div>
         <div class="head-top">
           <RouterLink :to="isAvoid ? '/avoid' : '/explore'" class="back" aria-label="返回"><AppIcon name="arrowLeft" :size="16" /></RouterLink>
-          <span class="eyebrow">{{ serialNo(entry.id) }} · {{ KIND_LABELS[entry.kind] }}</span>
+          <span class="eyebrow">NO.{{ String(entry.id).padStart(3, '0') }} · {{ KIND_LABELS[entry.kind] }}</span>
           <span v-if="entry.is_featured" class="stamp feat-stamp">精选</span>
           <span v-if="isAvoid" class="stamp avoid-stamp">避雷</span>
         </div>

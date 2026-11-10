@@ -8,83 +8,93 @@ const props = defineProps({
   showSort: Boolean
 });
 const emit = defineEmits(['patch']);
-
 const { categories, districts, tags } = useTaxonomy();
-const areas = computed(() => [...new Set(districts.value.map((d) => d.area).filter(Boolean))]);
+const districtGroups = computed(() => {
+  const groups = new Map();
+  for (const district of districts.value) {
+    if (!district.area) continue;
+    if (!groups.has(district.area)) groups.set(district.area, []);
+    groups.get(district.area).push(district);
+  }
+  return Array.from(groups, ([area, districts]) => ({ area, districts }));
+});
+const modes = [{ value: '', label: '全部' }, { value: 'dine_in', label: '到店' }, { value: 'delivery', label: '外卖' }];
+const areaDistricts = computed(() => districtGroups.value.find((group) => group.area === props.filters.area)?.districts || []);
+const patch = (key, value) => emit('patch', { [key]: value });
+const toggle = (key, value) => patch(key, props.filters[key] === value ? null : value);
 
+function toggleArea(area) {
+  emit('patch', { area: props.filters.area === area ? null : area, district: null });
+}
 function toggleTag(id) {
-  const cur = props.filters.tags || [];
-  emit('patch', { tags: cur.includes(id) ? cur.filter((t) => t !== id) : [...cur, id] });
+  const current = props.filters.tags;
+  patch('tags', current.includes(id) ? current.filter((tag) => tag !== id) : [...current, id]);
 }
 </script>
 
 <template>
-  <div class="panel">
-    <section v-if="showSort" class="group">
-      <h4 class="label">排序</h4>
+  <div class="filters">
+    <div v-if="showSort" class="group">
+      <span class="eyebrow">排序</span>
       <div class="chips">
-        <button
-          v-for="o in SORT_OPTIONS"
-          :key="o.value"
-          class="chip chip-sm"
-          :aria-pressed="filters.sort === o.value"
-          @click="emit('patch', { sort: o.value })"
-        >{{ o.label }}</button>
+        <button v-for="option in SORT_OPTIONS" :key="option.value" type="button" class="chip" :aria-pressed="filters.sort === option.value" @click="patch('sort', option.value)">{{ option.label }}</button>
       </div>
-    </section>
-
-    <section class="group">
-      <h4 class="label">方式</h4>
+    </div>
+    <div class="group">
+      <span class="eyebrow">方式</span>
+      <div class="segmented" role="radiogroup" aria-label="方式">
+        <button v-for="mode in modes" :key="mode.value" type="button" role="radio" :aria-checked="(filters.mode || '') === mode.value" @click="patch('mode', mode.value || null)">{{ mode.label }}</button>
+      </div>
+    </div>
+    <div class="group">
+      <span class="eyebrow">距离</span>
       <div class="chips">
-        <button class="chip chip-sm" :aria-pressed="filters.mode === 'dine_in'" @click="emit('patch', { mode: filters.mode === 'dine_in' ? null : 'dine_in' })">到店</button>
-        <button class="chip chip-sm" :aria-pressed="filters.mode === 'delivery'" @click="emit('patch', { mode: filters.mode === 'delivery' ? null : 'delivery' })">外卖</button>
+        <button v-for="option in DISTANCE_OPTIONS" :key="option.value" type="button" class="chip" :aria-pressed="filters.km === option.value" @click="toggle('km', option.value)">{{ option.label }}</button>
       </div>
-    </section>
-
-    <section class="group">
-      <h4 class="label">距离</h4>
+    </div>
+    <div class="group">
+      <span class="eyebrow">人均</span>
       <div class="chips">
-        <button v-for="o in DISTANCE_OPTIONS" :key="o.value" class="chip chip-sm" :aria-pressed="filters.km === o.value" @click="emit('patch', { km: filters.km === o.value ? null : o.value })">{{ o.label }}</button>
+        <button v-for="option in PRICE_OPTIONS" :key="option.value" type="button" class="chip" :aria-pressed="filters.price === option.value" @click="toggle('price', option.value)">{{ option.label }}</button>
       </div>
-    </section>
-
-    <section class="group">
-      <h4 class="label">人均</h4>
+    </div>
+    <div v-if="categories.length" class="group">
+      <span class="eyebrow">品类</span>
       <div class="chips">
-        <button v-for="o in PRICE_OPTIONS" :key="o.value" class="chip chip-sm" :aria-pressed="filters.price === o.value" @click="emit('patch', { price: filters.price === o.value ? null : o.value })">{{ o.label }}</button>
+        <button v-for="category in categories" :key="category.id" type="button" class="chip" :aria-pressed="filters.cat === category.id" @click="toggle('cat', category.id)">
+          <span class="dot" :style="{ background: `oklch(var(--cover-ink-l) 0.12 ${category.hue})` }" />{{ category.name }}
+        </button>
       </div>
-    </section>
-
-    <section class="group">
-      <h4 class="label">品类</h4>
+    </div>
+    <div v-if="districtGroups.length" class="group">
+      <span class="eyebrow">商圈</span>
       <div class="chips">
-        <button v-for="c in categories" :key="c.id" class="chip chip-sm" :aria-pressed="filters.cat === c.id" @click="emit('patch', { cat: filters.cat === c.id ? null : c.id })">{{ c.name }}</button>
+        <button v-for="group in districtGroups" :key="group.area" type="button" class="chip" :aria-pressed="filters.area === group.area" @click="toggleArea(group.area)">{{ group.area }}</button>
       </div>
-    </section>
-
-    <section class="group">
-      <h4 class="label">商圈</h4>
+      <Transition name="fade">
+        <div v-if="areaDistricts.length > 1" class="chips sub">
+          <button v-for="district in areaDistricts" :key="district.id" type="button" class="chip chip-sm" :aria-pressed="filters.district === district.id" @click="toggle('district', district.id)">{{ district.name }}</button>
+        </div>
+      </Transition>
+    </div>
+    <div v-if="tags.length" class="group">
+      <span class="eyebrow">标签</span>
       <div class="chips">
-        <button v-for="a in areas" :key="a" class="chip chip-sm" :aria-pressed="filters.area === a" @click="emit('patch', { area: filters.area === a ? null : a })">{{ a }}</button>
+        <button v-for="tag in tags" :key="tag.id" type="button" class="chip chip-sm" :aria-pressed="filters.tags.includes(tag.id)" @click="toggleTag(tag.id)"># {{ tag.name }}</button>
       </div>
-      <div class="sub">
-        <button v-for="d in districts" :key="d.id" class="chip chip-sm sub-chip" :aria-pressed="filters.district === d.id" @click="emit('patch', { district: filters.district === d.id ? null : d.id })">{{ d.name }}</button>
-      </div>
-    </section>
-
-    <section class="group">
-      <h4 class="label">标签</h4>
-      <div class="chips">
-        <button v-for="t in tags" :key="t.id" class="chip chip-sm" :aria-pressed="filters.tags?.includes(t.id)" @click="toggleTag(t.id)"># {{ t.name }}</button>
-      </div>
-    </section>
+    </div>
   </div>
 </template>
 
 <style scoped>
-.panel { display: flex; flex-direction: column; gap: 20px; }
+.filters { display: flex; flex-direction: column; gap: 22px; }
 .group { display: flex; flex-direction: column; gap: 10px; }
-.label { font-size: var(--fs-xs); font-weight: 600; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }
+.chips .chip:not(.chip-sm) { min-height: 36px; }
+.chips .chip-sm { height: 30px; }
+.sub { padding: 10px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.dot { width: 7px; height: 7px; border-radius: 50%; }
+.segmented { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; padding: 3px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface-2); }
+.segmented button { height: 36px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; transition: background-color var(--dur) var(--ease-out), color var(--dur-fast), box-shadow var(--dur); }
+.segmented button[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 </style>
