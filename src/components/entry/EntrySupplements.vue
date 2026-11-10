@@ -147,7 +147,7 @@ async function submit() {
     if (!d.retired && token === generation) {
       draft.value = newDraft();
       expanded.value = false;
-      notice.value = '补充已公开发布；如需纠错，请新增一条补充。';
+      notice.value = '已发布';
       void loadPage(0);
     }
   } catch (e) {
@@ -167,22 +167,21 @@ function fullTime(value) {
 <template>
   <section class="supplements" aria-label="公开补充">
     <header class="section-head">
-      <div><span class="eyebrow">Supplementary Notes</span><h2 class="serif">研究员补充<span v-if="count" class="total mono">{{ count }}</span></h2></div>
+      <h2 class="serif">补充<span v-if="count" class="total mono">{{ count }}</span></h2>
       <button v-if="canPost" type="button" class="btn btn-ink" :aria-expanded="expanded" :disabled="busy" @click="expanded = !expanded">{{ expanded ? '收起表单' : '补充内容' }}</button>
     </header>
-    <p class="hint">独立公开的补充记录，不覆盖原推荐或原有信息。发布后不可编辑、删除，纠错请新增记录。</p>
-    <p v-if="!open" class="gate">条目审核通过后开放补充。</p>
-    <p v-else-if="!isLoggedIn" class="gate">游客可阅读全部补充；<RouterLink :to="loginLink" class="login">登录后补充内容</RouterLink>。</p>
-    <p v-else-if="isBanned" class="gate">账号已被限制，暂不能发布补充；仍可阅读公开记录。</p>
+    <p v-if="!open" class="gate">审核后开放补充</p>
+    <p v-else-if="!isLoggedIn" class="gate"><RouterLink :to="loginLink" class="login">登录后补充</RouterLink></p>
+    <p v-else-if="isBanned" class="gate">账号受限，暂不能补充</p>
     <form v-if="expanded && canPost" class="paper composer" @submit.prevent="submit">
       <fieldset :disabled="busy">
-        <legend class="serif">补上一页研究笔记</legend>
-        <p class="hint">以下各项均选填，至少填写一项。提交后立即公开。</p>
+        <legend class="serif">补充内容</legend>
+        <p class="hint">任选一项，发布后不可修改或删除。</p>
         <label class="field">补充文字（最多 3000 字）<textarea v-model="draft.body" class="input" rows="4" maxlength="3000" /></label>
         <label v-for="field in fields" :key="field.key" class="field">{{ field.label }}（最多 {{ field.max }} 字）<textarea v-model="draft[field.key]" class="input" :rows="field.key === 'tips' ? 3 : 2" :maxlength="field.max" /></label>
         <label class="field">补充人均（元）<input v-model="draft.price" class="input" type="number" min="0" step="any" inputmode="decimal" placeholder="选填，0 表示免费" /></label>
         <label class="field">补充图片（{{ draft.photos.length }}/9）<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple :disabled="draft.photos.length >= 9" @change="upload" /></label>
-        <p class="hint">每张最多 10 MB，支持 JPG、PNG、WebP、GIF；点击图片可查看原图。</p>
+        <p class="hint">单张 ≤10 MB · JPG / PNG / WebP / GIF</p>
         <div v-if="draft.photos.length" class="photos">
           <div v-for="(photo, i) in draft.photos" :key="photo" class="preview">
             <a :href="photo" target="_blank" rel="noopener noreferrer" :aria-label="`查看待发布图片 ${i + 1}（新窗口）`"><img :src="photo" :alt="`待发布补充图片 ${i + 1}`" /></a>
@@ -196,9 +195,9 @@ function fullTime(value) {
     </form>
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     <div v-if="open" class="feed" :aria-busy="loading">
-      <p v-if="loading" class="state" role="status">正在翻阅补充记录…</p>
+      <p v-if="loading" class="state" role="status">加载中…</p>
       <div v-else-if="listError" class="state" role="alert"><p>补充记录加载失败：{{ listError }}</p><button type="button" class="btn btn-sm" @click="loadPage()">重试</button></div>
-      <p v-else-if="!rows.length" class="state">{{ page ? '本页暂无补充，请返回上一页。' : '还没有补充，欢迎添上你的研究发现。' }}</p>
+      <p v-else-if="!rows.length" class="state">暂无补充</p>
       <template v-else>
         <article v-for="item in rows" :key="item.id" class="paper record">
           <header class="author">
@@ -213,7 +212,7 @@ function fullTime(value) {
             <template v-if="item.hours"><dt>补充营业时间</dt><dd>{{ item.hours }}</dd></template>
             <template v-if="item.tips"><dt>补充提示</dt><dd>{{ item.tips }}</dd></template>
           </dl>
-          <div v-if="item.photos?.length" class="record-photos"><p class="hint">补充图片 · 点击查看原图（新窗口）</p><div class="photos"><a v-for="(photo, i) in item.photos" :key="photo" :href="photo" target="_blank" rel="noopener noreferrer" :aria-label="`查看补充图片 ${i + 1}（新窗口）`"><img :src="photo" :alt="`补充图片 ${i + 1}`" loading="lazy" /></a></div></div>
+          <div v-if="item.photos?.length" class="record-photos"><div class="photos"><a v-for="(photo, i) in item.photos" :key="photo" :href="photo" target="_blank" rel="noopener noreferrer" :aria-label="`查看补充图片 ${i + 1}（新窗口）`"><img :src="photo" :alt="`补充图片 ${i + 1}`" loading="lazy" /></a></div></div>
         </article>
       </template>
       <nav v-if="count > 20 || page > 0" class="pagination" aria-label="补充分页">
