@@ -72,11 +72,11 @@ from curated_food f
 where e.name=f.name and exists(select 1 from public.profiles p where p.id=e.author_id and p.role='admin') and e.created_at<timestamptz '2026-08-26 00:00:00+08';
 -- Existing admin-imported comments may be curated; every ordinary-user comment remains untouched.
 update public.comments c set body=f.letter
-from public.entries e join curated_food f on f.name=e.name join public.profiles p on p.id=c.user_id
-where c.entry_id=e.id and p.role='admin' and e.created_at>=timestamptz '2026-08-26 00:00:00+08';
+from public.entries e join curated_food f on f.name=e.name
+where c.entry_id=e.id and exists(select 1 from public.profiles p where p.id=c.user_id and p.role='admin') and e.created_at>=timestamptz '2026-08-26 00:00:00+08';
 update public.comments c set created_at=e.created_at+interval '1 minute'+random()*(now()-e.created_at-interval '1 minute')
-from public.entries e join public.profiles p on p.id=c.user_id
-where c.entry_id=e.id and p.role='admin' and e.created_at>=timestamptz '2026-08-26 00:00:00+08';
+from public.entries e
+where c.entry_id=e.id and exists(select 1 from public.profiles p where p.id=c.user_id and p.role='admin') and e.created_at>=timestamptz '2026-08-26 00:00:00+08';
 -- Add requested ratings only to admin-imported recommendations; preserve every existing score.
 insert into public.ratings(entry_id,user_id,score,created_at,updated_at)
 select e.id,p.id,4+(random()<0.55)::int,
