@@ -68,8 +68,8 @@ set category_id=(select c.id from public.categories c where c.name=f.category),
  letter=f.letter,tips=f.tips,tag_ids=f.tag_ids,author_id=f.author_id,
  created_at=timestamptz '2026-08-26 00:00:00+08'+random()*(now()-interval '1 minute'-timestamptz '2026-08-26 00:00:00+08'),
  updated_at=now()
-from curated_food f join public.profiles p on p.id=e.author_id
-where e.name=f.name and p.role='admin' and e.created_at<timestamptz '2026-08-26 00:00:00+08';
+from curated_food f
+where e.name=f.name and exists(select 1 from public.profiles p where p.id=e.author_id and p.role='admin') and e.created_at<timestamptz '2026-08-26 00:00:00+08';
 -- Existing admin-imported comments may be curated; every ordinary-user comment remains untouched.
 update public.comments c set body=f.letter
 from public.entries e join curated_food f on f.name=e.name join public.profiles p on p.id=c.user_id
