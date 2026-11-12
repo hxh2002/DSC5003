@@ -29,6 +29,7 @@ const confirmPw = ref('');
 const touched = ref({});
 const busy = ref(false);
 const sentTo = ref('');
+const skipping = ref(false);
 
 const redirect = computed(() => safeRedirect(route.query.redirect));
 const loginLink = computed(() => ({ path: '/login', query: route.query.redirect ? { redirect: redirect.value } : {} }));
@@ -58,6 +59,7 @@ const valid = computed(
 );
 
 let timer = null;
+let skipTimer = null;
 let seq = 0;
 function checkCode(immediate = false) {
   clearTimeout(timer);
@@ -108,6 +110,7 @@ onMounted(async () => {
 });
 onBeforeUnmount(() => {
   clearTimeout(timer);
+  clearTimeout(skipTimer);
   seq++;
 });
 
@@ -141,8 +144,9 @@ async function submit() {
     }
     user.value = data.user;
     await refresh();
-    toast.success('欢迎加入研究计划');
-    router.replace(redirect.value);
+    skipping.value = true;
+    toast.info('邮件验证已关闭，正在跳过');
+    skipTimer = setTimeout(() => router.replace(redirect.value), 1000);
   } catch (e) {
     toast.error(errorMessage(e));
     // 邀请码可能刚被用完，重新校验
@@ -154,14 +158,21 @@ async function submit() {
 </script>
 
 <template>
-  <AuthLayout :eyebrow="sentTo ? 'Check your inbox' : 'Join the project'" :title="sentTo ? '' : '注册'">
-    <template v-if="!sentTo" #badge>
+  <AuthLayout :eyebrow="skipping ? 'Skip verification' : sentTo ? 'Check your inbox' : 'Join the project'" :title="sentTo || skipping ? '' : '注册'">
+    <template v-if="!sentTo && !skipping" #badge>
       <Transition name="fade">
         <span v-if="mode === 'bootstrap'" class="badge badge-accent"><AppIcon name="sparkle" :size="12" />首位研究员</span>
       </Transition>
     </template>
 
-    <MailSent v-if="sentTo" :email="sentTo" title="验证邮件已发出" :resend="() => resendConfirmation(sentTo)">
+    <div v-if="skipping" class="skip" role="status" aria-live="polite">
+      <span class="skip-mark"><AppIcon name="check" :size="26" /></span>
+      <h2>邮件验证已关闭，正在跳过</h2>
+      <p>正在进入美食研究计划…</p>
+      <span class="skip-loader" aria-hidden="true" />
+    </div>
+
+    <MailSent v-else-if="sentTo" :email="sentTo" title="验证邮件已发出" :resend="() => resendConfirmation(sentTo)">
       <RouterLink :to="{ path: '/login', query: { email: sentTo } }" class="btn btn-primary">去登录</RouterLink>
     </MailSent>
 
@@ -231,13 +242,47 @@ async function submit() {
       </button>
     </form>
 
-    <template #footer>
+    <template v-if="!skipping" #footer>
       已有账号？<RouterLink :to="loginLink" class="link">登录</RouterLink>
     </template>
   </AuthLayout>
 </template>
 
 <style scoped>
+.skip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-block: 32px;
+  text-align: center;
+}
+.skip-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.skip h2 {
+  font-size: var(--fs-xl);
+}
+.skip p {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+.skip-loader {
+  width: 120px;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  background-size: 200% 100%;
+  animation: skip-progress 1s linear both;
+}
 .form {
   --gap: 16px;
 }
@@ -311,6 +356,19 @@ async function submit() {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes skip-progress {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-loader {
+    animation: none;
   }
 }
 </style>

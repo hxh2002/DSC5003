@@ -19,7 +19,7 @@ async function load() {
       const [c, d, t] = await Promise.all([
         supabase.from('categories').select('*').order('sort'),
         supabase.from('districts').select('*').order('sort'),
-        supabase.from('tags').select('*').order('name')
+        supabase.from('tags').select('*').order('sort')
       ]);
       categories.value = c.data || [];
       districts.value = d.data || [];

@@ -1,13 +1,13 @@
 {
 "categories": [
 {
-"name": "潮汕牛肉火锅",
+"name": "火锅",
 "hue": 8,
 "sort": 10
 },
 {
-"name": "火锅",
-"hue": 352,
+"name": "麻辣烫/冒菜",
+"hue": 15,
 "sort": 20
 },
 {
@@ -56,34 +56,54 @@
 "sort": 110
 },
 {
+"name": "炸鸡/汉堡",
+"hue": 28,
+"sort": 120
+},
+{
 "name": "自助",
 "hue": 285,
-"sort": 120
+"sort": 130
 },
 {
 "name": "日料",
 "hue": 220,
-"sort": 130
+"sort": 140
+},
+{
+"name": "韩式料理",
+"hue": 345,
+"sort": 150
 },
 {
 "name": "东南亚菜",
 "hue": 150,
-"sort": 140
+"sort": 160
 },
 {
 "name": "西餐/融合",
 "hue": 260,
-"sort": 150
+"sort": 170
+},
+{
+"name": "轻食/沙拉",
+"hue": 110,
+"sort": 180
 },
 {
 "name": "糖水甜品",
 "hue": 330,
-"sort": 160
+"sort": 190
 },
 {
-"name": "饮品",
+"name": "烘焙/面包",
+"hue": 36,
+"sort": 200
+},
+{
+"name": "茶饮/咖啡",
 "hue": 185,
-"sort": 170
+"sort": 210
 }
 ],
 "districts": [
@@ -250,27 +270,27 @@
 ],
 "tags": [
 {
-"name": "校门口",
+"name": "早餐",
 "sort": 10
 },
 {
-"name": "宵夜",
+"name": "早茶",
 "sort": 20
 },
 {
-"name": "24小时",
+"name": "下午茶",
 "sort": 30
 },
 {
-"name": "学生优惠",
+"name": "宵夜",
 "sort": 40
 },
 {
-"name": "性价比",
+"name": "24小时",
 "sort": 50
 },
 {
-"name": "有团购",
+"name": "适合一人食",
 "sort": 60
 },
 {
@@ -278,107 +298,119 @@
 "sort": 70
 },
 {
-"name": "漂亮饭",
+"name": "适合约会",
 "sort": 80
 },
 {
-"name": "早茶",
+"name": "漂亮饭",
 "sort": 90
 },
 {
-"name": "甜品",
+"name": "远征（跨城）",
 "sort": 100
 },
 {
-"name": "老字号",
+"name": "性价比",
 "sort": 110
 },
 {
-"name": "本地人推荐",
+"name": "学生优惠",
 "sort": 120
 },
 {
-"name": "需排队",
+"name": "有团购",
 "sort": 130
 },
 {
-"name": "需预约",
+"name": "可外带",
 "sort": 140
 },
 {
-"name": "必吃榜",
+"name": "有停车位",
 "sort": 150
 },
 {
-"name": "有驻唱",
+"name": "素食友好",
 "sort": 160
 },
 {
-"name": "外卖可达",
+"name": "老字号",
 "sort": 170
 },
 {
-"name": "远征（跨城）",
+"name": "本地人推荐",
 "sort": 180
 },
 {
-"name": "待补充信息",
+"name": "必吃榜",
 "sort": 190
 },
 {
-"name": "生腌",
+"name": "需排队",
+"sort": 200
+},
+{
+"name": "需预约",
+"sort": 210
+},
+{
+"name": "有驻唱",
+"sort": 220
+},
+{
+"name": "潮汕牛肉",
 "sort": 300
 },
 {
-"name": "鲜切牛肉",
+"name": "生腌",
 "sort": 310
 },
 {
-"name": "延边烤串",
+"name": "鲜切牛肉",
 "sort": 320
 },
 {
-"name": "湖南菜",
+"name": "延边烤串",
 "sort": 330
 },
 {
-"name": "顺德菜",
+"name": "湖南菜",
 "sort": 340
 },
 {
-"name": "啫啫煲",
+"name": "顺德菜",
 "sort": 350
 },
 {
-"name": "桑拿鸡",
+"name": "啫啫煲",
 "sort": 360
 },
 {
-"name": "雪饼",
+"name": "桑拿鸡",
 "sort": 370
 },
 {
-"name": "肠粉",
+"name": "雪饼",
 "sort": 380
 },
 {
-"name": "煲仔饭",
+"name": "肠粉",
 "sort": 390
 },
 {
-"name": "菌菇火锅",
+"name": "煲仔饭",
 "sort": 400
 },
 {
-"name": "泰国菜",
+"name": "菌菇火锅",
 "sort": 410
 },
 {
-"name": "抹茶",
+"name": "泰国菜",
 "sort": 420
 },
 {
-"name": "糖水",
+"name": "抹茶",
 "sort": 430
 }
 ],
@@ -386,7 +418,7 @@
 {
 "kind": "recommend",
 "name": "潮发潮汕牛肉店（大朗里悦里店）",
-"category": "潮汕牛肉火锅",
+"category": "火锅",
 "district": "里悦里",
 "address": "大朗镇富民中路193号里悦里4楼L412",
 "price": 91,
@@ -398,15 +430,16 @@
 "delivery_spot": null,
 "hours": null,
 "letter": "肉质很新鲜，沙茶酱很棒",
-"tips": "里悦里4楼",
+"tips": "在里悦里25栋4楼L412。",
 "tags": [
-"适合聚餐"
+"适合聚餐",
+"潮汕牛肉"
 ]
 },
 {
 "kind": "recommend",
 "name": "张慈英抹茶（里悦里）",
-"category": "糖水甜品",
+"category": "茶饮/咖啡",
 "district": "里悦里",
 "address": "大朗镇富民中路193号25栋179室",
 "price": 13,
@@ -417,10 +450,9 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "餐后甜品",
+"letter": "想喝抹茶饮品时可以试试。",
+"tips": null,
 "tags": [
-"甜品",
 "抹茶"
 ]
 },
@@ -438,9 +470,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "黑胡椒烧鹅是招牌",
-"tags": []
+"letter": "想吃黑椒烧鹅时可以试试。",
+"tips": "午市10:30–14:00，晚市17:00–20:30。",
+"tags": [
+"适合一人食"
+]
 },
 {
 "kind": "recommend",
@@ -456,11 +490,9 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "炒米粉+糖水",
+"letter": "想喝鲜榨果汁或吃碗糖水时可以试试。",
+"tips": "可以炒米粉配糖水。",
 "tags": [
-"甜品",
-"糖水",
 "性价比"
 ]
 },
@@ -478,8 +510,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "自助，鲜切牛肉",
+"letter": "想吃鲜切牛肉自助时可以试试。",
+"tips": null,
 "tags": [
 "适合聚餐",
 "鲜切牛肉"
@@ -499,8 +531,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "1990年创店，老牌早茶",
+"letter": "想喝早茶或吃粤菜时，可以试试这家老牌酒楼。",
+"tips": "1990年创店，早茶和午晚餐都有。",
 "tags": [
 "早茶",
 "老字号",
@@ -521,10 +553,9 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "摊位群，人均为估值",
+"letter": "想在屏康路沿线找点小吃时，可以逛逛。",
+"tips": "沿街摊位群，出摊情况以现场为准。",
 "tags": [
-"校门口",
 "性价比"
 ]
 },
@@ -542,10 +573,9 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "湖南菜，味比较正，在工地盒饭一类中属于稍贵\n确实正宗，便宜实惠性价比高，完全家乡的味道，凉拌皮蛋是流心的很yummy，不过呢柜里碗洗得不是很干净，提供一次性碗，然后工人比较多。",
-"tips": "地图未收录，人均待补",
+"letter": "湖南菜味道很正，有家乡味。凉拌皮蛋是流心的，便宜实惠；但碗具卫生一般，提供一次性碗。",
+"tips": null,
 "tags": [
-"校门口",
 "性价比",
 "湖南菜"
 ]
@@ -564,11 +594,10 @@
 "delivery": true,
 "delivery_spot": "城莞",
 "hours": null,
-"letter": null,
-"tips": "配送较慢",
+"letter": "想吃鲜肉烧烤时可以试试。",
+"tips": "点外卖的话，多留一点配送时间。",
 "tags": [
-"适合聚餐",
-"外卖可达"
+"适合聚餐"
 ]
 },
 {
@@ -585,8 +614,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "凌晨仍排队",
+"letter": "想吃海鲜砂锅粥或生腌时可以试试，宵夜也合适。",
+"tips": "凌晨也可能要排队，赶时间多留点余量。",
 "tags": [
 "宵夜",
 "需排队",
@@ -607,8 +636,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": "营业至次日7点",
-"letter": "唯一能用港城莞学生优惠的海底捞😋",
-"tips": "能用学生认证，营业至次日7点",
+"letter": "港城莞学生认证能用学生优惠。",
+"tips": "营业至次日7点；学生优惠有时段限制，用前先确认。",
 "tags": [
 "宵夜",
 "学生优惠",
@@ -629,10 +658,9 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": "营业至凌晨1点",
-"letter": null,
-"tips": "营业至凌晨1点",
+"letter": "想吃朝鲜族烤串时可以试试。",
+"tips": "营业时间有调整，吃宵夜前先确认。",
 "tags": [
-"宵夜",
 "适合聚餐",
 "延边烤串"
 ]
@@ -640,7 +668,7 @@
 {
 "kind": "recommend",
 "name": "专二港式饮品（中大天地店）",
-"category": "饮品",
+"category": "茶饮/咖啡",
 "district": "海珠·中大天地",
 "address": "广州市海珠区新港西路中大天地东区1105B（瑞幸咖啡隔壁）",
 "price": 16,
@@ -651,8 +679,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "咖啡因含量较高 建议不要在晚上饮用",
-"tips": "门店在广州海珠区，不在校区周边",
+"letter": "咖啡因含量较高，建议不要在晚上饮用。",
+"tips": "在广州海珠中大天地，不在校区周边。",
 "tags": [
 "远征（跨城）"
 ]
@@ -660,7 +688,7 @@
 {
 "kind": "recommend",
 "name": "洪兴潮汕牛肉店（石竹花园店）",
-"category": "潮汕牛肉火锅",
+"category": "火锅",
 "district": "第一国际·汇一城",
 "address": "南城街道元美东路5号1101室",
 "price": 55,
@@ -671,17 +699,18 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": "营业至凌晨",
-"letter": null,
-"tips": "营业至凌晨",
+"letter": "想吃潮汕牛肉火锅时可以试试。",
+"tips": "营业至凌晨，深夜去前再确认。",
 "tags": [
 "宵夜",
-"适合聚餐"
+"适合聚餐",
+"潮汕牛肉"
 ]
 },
 {
 "kind": "recommend",
 "name": "潮汇牛肉火锅",
-"category": "潮汕牛肉火锅",
+"category": "火锅",
 "district": "第一国际·汇一城",
 "address": "南城街道元美东路5号199铺（顺丰速递对面）",
 "price": 40,
@@ -692,12 +721,13 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": "24小时营业",
-"letter": null,
-"tips": "24小时营业",
+"letter": "想吃牛肉火锅时可以试试。",
+"tips": "24小时营业，深夜去前再确认。",
 "tags": [
 "宵夜",
 "24小时",
-"适合聚餐"
+"适合聚餐",
+"潮汕牛肉"
 ]
 },
 {
@@ -714,11 +744,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "近300款菜品",
+"letter": "想喝糖水、顺便吃点简餐时可以试试。",
+"tips": "糖水和简餐都有，选择较多。",
 "tags": [
-"甜品",
-"糖水"
+"下午茶",
+"有停车位"
 ]
 },
 {
@@ -735,9 +765,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "日料，人均偏高",
-"tags": []
+"letter": "想吃金枪鱼、蟹料理时可以试试。",
+"tips": "11:30–14:00、17:30–22:30。",
+"tags": [
+"有停车位"
+]
 },
 {
 "kind": "recommend",
@@ -753,8 +785,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": "万象汇5楼",
+"letter": "想吃泰国菜时可以试试。",
+"tips": "万象汇5楼L537。",
 "tags": [
 "泰国菜"
 ]
@@ -773,8 +805,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": null,
+"letter": "想吃云南菌菇火锅时可以试试。",
+"tips": "滨湖万科里B1层。",
 "tags": [
 "适合聚餐",
 "菌菇火锅"
@@ -794,8 +826,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "漂亮饭中算比较好吃的，有锅气不是预制菜，适合边拍边吃，纯吃没必要专门跑一趟。",
-"tips": "有驻唱",
+"letter": "漂亮饭里算好吃的，有锅气，不是预制菜，适合边拍边吃；只为吃饭不必专程跑。",
+"tips": "有驻唱，场次去前先确认。",
 "tags": [
 "漂亮饭",
 "有驻唱"
@@ -804,7 +836,7 @@
 {
 "kind": "recommend",
 "name": "顺记冰室（宝华路店）",
-"category": "港式茶餐厅",
+"category": "糖水甜品",
 "district": "荔湾·永庆坊",
 "address": "广州市荔湾区宝华路83号",
 "price": 40,
@@ -815,11 +847,10 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "冰淇淋好吃，葱姜鸡也好吃",
-"tips": "26年必吃榜，20多年老店，所以环境一般",
+"letter": "冰淇淋好吃，葱姜鸡也好吃。",
+"tips": "老牌冰室，环境比较简朴。",
 "tags": [
 "老字号",
-"必吃榜",
 "远征（跨城）"
 ]
 },
@@ -837,12 +868,12 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "自称广州第一鸡，用中药卤过，骨头也入味",
-"tips": "要排队取号",
+"letter": "清平鸡有“广州第一鸡”的名号，用多种中药材浸泡，骨头也入味。",
+"tips": "到店先取号更稳妥。",
 "tags": [
+"老字号",
 "需排队",
-"远征（跨城）",
-"老字号"
+"远征（跨城）"
 ]
 },
 {
@@ -859,8 +890,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": null,
+"letter": "想吃广式茶点时可以试试。",
+"tips": "宝能环球汇A馆3楼。",
 "tags": [
 "早茶",
 "远征（跨城）"
@@ -880,12 +911,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "燕麦馅有颗粒感，饼皮软",
-"tips": "小程序提前预约",
+"letter": "燕麦馅有颗粒感，饼皮软。",
+"tips": "提前一天在小程序下单更稳妥。",
 "tags": [
-"甜品",
-"需预约",
-"雪饼"
+"雪饼",
+"需预约"
 ]
 },
 {
@@ -902,10 +932,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": "晚上关门较早",
-"letter": "local推荐，虽然有点远，但是值得",
-"tips": "可以早点过去，晚上关门比较早",
+"letter": "本地人推荐，虽然有点远，但值得。",
+"tips": "可以早点去，晚上关门较早。",
 "tags": [
-"本地人推荐"
+"本地人推荐",
+"老字号"
 ]
 },
 {
@@ -922,12 +953,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": "晚上关门较早",
-"letter": "local推荐，左妈是最开始做雪饼的",
-"tips": "可以早点过去，晚上关门比较早",
+"letter": "本地人推荐，黑皮燕麦雪饼是左妈家首创。",
+"tips": "营业到19:30，建议早点去。",
 "tags": [
-"甜品",
-"老字号",
 "本地人推荐",
+"老字号",
 "雪饼"
 ]
 },
@@ -945,9 +975,12 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "生地汤+脆皮烧鹅，推荐是点斋濑粉+下庄，美味",
-"tips": null,
-"tags": []
+"letter": "生地汤配脆皮烧鹅，推荐斋濑粉加下庄。",
+"tips": "8:00–21:30营业。",
+"tags": [
+"本地人推荐",
+"有停车位"
+]
 },
 {
 "kind": "recommend",
@@ -963,7 +996,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "美团套餐很便宜，单点也划算，鸡蛋炒粉是最好吃的，咸骨粥有点太咸了",
+"letter": "美团套餐很便宜，单点也划算；鸡蛋炒粉最好吃，咸骨粥有点太咸。",
 "tips": null,
 "tags": [
 "性价比",
@@ -985,8 +1018,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": null,
+"letter": "想吃牛肉自助时可以试试。",
+"tips": "在衡泰美食广场院内。",
 "tags": [
 "适合聚餐"
 ]
@@ -1005,7 +1038,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "美团双人餐夯爆了",
+"letter": "美团双人餐很划算。",
 "tips": null,
 "tags": [
 "性价比",
@@ -1027,7 +1060,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "本人老广口味，啫啫煲广州天下无敌手，一个月不吃一次浑身难受 啫通菜 啫鱿鱼强烈推荐",
+"letter": "本人老广口味，啫啫煲广州天下无敌手，一个月不吃一次浑身难受；啫通菜、啫鱿鱼强烈推荐。",
 "tips": null,
 "tags": [
 "远征（跨城）",
@@ -1049,7 +1082,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "正宗顺德菜 蒸老虎斑 红烧乳鸽最正 饮茶唔好错过",
+"letter": "正宗顺德菜，蒸老虎斑、红烧乳鸽最正，饮茶唔好错过。",
 "tips": null,
 "tags": [
 "早茶",
@@ -1061,7 +1094,7 @@
 {
 "kind": "recommend",
 "name": "米斯沙拉",
-"category": "西餐/融合",
+"category": "轻食/沙拉",
 "district": "里悦里",
 "address": "大朗镇长盛二街3号108室",
 "price": 70,
@@ -1072,11 +1105,10 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": "菜品非常丰富 没有踩雷的菜！非常好吃的漂亮饭！大众点评打卡可以送小甜品（送的甜品都很好吃的程度）\n推荐烤牛肉沙拉 蔬菜和牛肉都是熟的 很健康也很入味！",
-"tips": "也有外卖 会比堂食贵一些 送到学校的话配送费比较贵",
+"letter": "菜品丰富，推荐烤牛肉沙拉，蔬菜和牛肉都是熟的，入味又好吃。",
+"tips": "有外卖，单价比堂食贵些，送到学校的配送费也偏高。",
 "tags": [
-"漂亮饭",
-"外卖可达"
+"漂亮饭"
 ]
 },
 {
@@ -1093,10 +1125,10 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想吃豆花饭时，可以去试试。",
 "tips": null,
 "tags": [
-"待补充信息"
+"适合一人食"
 ]
 },
 {
@@ -1113,10 +1145,10 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "一个人想吃面时，可以去试试。",
 "tips": null,
 "tags": [
-"待补充信息"
+"适合一人食"
 ]
 },
 {
@@ -1133,16 +1165,16 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想吃东北饺子时，可以去试试。",
 "tips": null,
 "tags": [
-"待补充信息"
+"适合一人食"
 ]
 },
 {
 "kind": "recommend",
 "name": "榕意",
-"category": null,
+"category": "川湘菜",
 "district": null,
 "address": null,
 "price": null,
@@ -1153,10 +1185,10 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": null,
+"letter": "想吃川菜时，可以试试万象汇这家。",
+"tips": "在松山湖万象汇5楼L517–L518。",
 "tags": [
-"待补充信息"
+"适合聚餐"
 ]
 },
 {
@@ -1173,14 +1205,16 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想吃东北菜时，可以把它列入备选。",
 "tips": null,
-"tags": []
+"tags": [
+"适合聚餐"
+]
 },
 {
 "kind": "recommend",
 "name": "潮客牛肉火锅",
-"category": "潮汕牛肉火锅",
+"category": "火锅",
 "district": "水平村",
 "address": "广东省东莞市大朗镇水平村荔乡东路21号",
 "price": null,
@@ -1191,10 +1225,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想吃潮汕牛肉火锅时，可以去这家。",
 "tips": null,
 "tags": [
-"适合聚餐"
+"适合聚餐",
+"潮汕牛肉"
 ]
 },
 {
@@ -1211,7 +1246,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "千万不要信低价推广，后悔一辈子",
+"letter": "千万不要信低价推广，后悔一辈子。",
 "tips": null,
 "tags": []
 },
@@ -1229,7 +1264,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "菜很新鲜，种类也很多，价格便宜",
+"letter": "菜很新鲜，种类也很多，价格便宜。",
 "tips": null,
 "tags": [
 "性价比",
@@ -1239,7 +1274,7 @@
 {
 "kind": "recommend",
 "name": "老韩煸鸡(国贸)",
-"category": "面食小吃",
+"category": "炸鸡/汉堡",
 "district": "国贸城",
 "address": "鸿福东路1号民盈·国贸城B2层好吃巷入口3号梯直达",
 "price": 30,
@@ -1250,9 +1285,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "鸡胗和无骨辣子鸡很香",
-"tips": null,
-"tags": []
+"letter": "鸡胗和无骨辣子鸡很香。",
+"tips": "国贸城B2层好吃巷，3号梯直达。",
+"tags": [
+"适合一人食"
+]
 },
 {
 "kind": "recommend",
@@ -1268,8 +1305,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "鸡肉鲜甜，上菜快，蒸熟的过程快，可能需要预定，当地非常火爆",
-"tips": null,
+"letter": "鸡肉鲜甜，上菜快，蒸熟也不用等太久。",
+"tips": "佛山西站附近有两家店，去前建议先电话订位。",
 "tags": [
 "本地人推荐",
 "需预约",
@@ -1291,9 +1328,11 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "鸡肉多汁，上菜快，种类多",
-"tips": null,
-"tags": []
+"letter": "鸡肉多汁，上菜快，种类多。",
+"tips": "在万象汇负一层。",
+"tags": [
+"适合一人食"
+]
 },
 {
 "kind": "recommend",
@@ -1309,10 +1348,9 @@
 "delivery": true,
 "delivery_spot": "城莞",
 "hours": null,
-"letter": null,
-"tips": "东城/东坑/大朗均有分店",
+"letter": "想吃煲仔饭时，可以选这家。",
+"tips": "东城、东坑、大朗都有分店。",
 "tags": [
-"外卖可达",
 "煲仔饭"
 ]
 },
@@ -1330,17 +1368,16 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
-"tips": null,
+"letter": "想吃肠粉时，可以试试求富路这家。",
+"tips": "在新体育中心路35号。",
 "tags": [
-"外卖可达",
 "肠粉"
 ]
 },
 {
 "kind": "recommend",
 "name": "海底捞下饭火锅菜（卓为城店）",
-"category": "火锅",
+"category": "快餐简餐",
 "district": "卓为城",
 "address": "大朗镇求富路长富西路268号",
 "price": 30,
@@ -1351,10 +1388,10 @@
 "delivery": true,
 "delivery_spot": "城莞",
 "hours": null,
-"letter": null,
-"tips": "配送较慢，外卖时可定位润城达充电站减少配送费（备注放南门外卖柜）",
+"letter": "一个人想吃火锅菜时，可以点这家。",
+"tips": "配送较慢；可定位润城达充电站，备注放南门外卖柜。",
 "tags": [
-"外卖可达"
+"适合一人食"
 ]
 },
 {
@@ -1371,10 +1408,10 @@
 "delivery": true,
 "delivery_spot": "智汇城",
 "hours": null,
-"letter": "肉夹馍，牛腩面，凉皮，都没毛病",
+"letter": "肉夹馍、牛腩面、凉皮都没毛病。",
 "tips": null,
 "tags": [
-"外卖可达"
+"适合一人食"
 ]
 },
 {
@@ -1391,11 +1428,10 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想吃肉蟹煲时，可以把它列入备选。",
 "tips": null,
 "tags": [
-"待补充信息",
-"外卖可达"
+"适合聚餐"
 ]
 },
 {
@@ -1412,11 +1448,10 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想换换口味时，可以试试重庆鸡公煲。",
 "tips": null,
 "tags": [
-"待补充信息",
-"外卖可达"
+"适合一人食"
 ]
 },
 {
@@ -1433,11 +1468,10 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": null,
+"letter": "想吃虾火锅时，可以考虑这家。",
 "tips": null,
 "tags": [
-"待补充信息",
-"外卖可达"
+"适合聚餐"
 ]
 },
 {
@@ -1454,7 +1488,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "门面都是横幅拉的 海鲜粥难吃到老奶奶家了 一点海鲜味都没有 跟喝水没区别",
+"letter": "海鲜粥一点海鲜味都没有，跟喝水没区别。",
 "tips": null,
 "tags": []
 },
@@ -1472,11 +1506,9 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": "挂羊头卖狗肉 点的羊排送过来的不知道什么肉类 照片参考都是ai的 甚至不如自己下厨 点这家跟把钱丢海里没区别",
-"tips": "原表同时提到：大朗潮和兴砂锅粥",
-"tags": [
-"外卖可达"
-]
+"letter": "点的羊排送来不知道是什么肉，参考照片也像AI的，避雷。",
+"tips": "注意区分松木山店和大朗潮和兴砂锅粥。",
+"tags": []
 },
 {
 "kind": "avoid",
@@ -1492,7 +1524,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "这个披萨更是恶心完了 说的罗勒脆鸡披萨 实则是肉夹馍加上鸡米花 跟赤石没有啥区别 避雷",
+"letter": "罗勒脆鸡披萨吃着像肉夹馍加鸡米花，避雷。",
 "tips": null,
 "tags": []
 },
@@ -1510,7 +1542,7 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "很难吃，肉烤的很干，羊排比我指头细，又贵又难吃，沪爷买了都觉得贵，烧烤做到这么难吃也是挺厉害的",
+"letter": "肉烤得很干，羊排比指头还细，又贵又难吃，避雷。",
 "tips": null,
 "tags": []
 },
@@ -1528,8 +1560,8 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "想通肠胃的来",
-"tips": "校内食堂一楼",
+"letter": "想“通肠胃”的来。",
+"tips": "校内食堂一楼。",
 "tags": []
 },
 {
@@ -1546,11 +1578,9 @@
 "delivery": false,
 "delivery_spot": null,
 "hours": null,
-"letter": "想去吃另一家木桶饭结果进错店了，拉完了，菜不好吃",
+"letter": "进错店了，菜不好吃，吃完还拉肚子，避雷。",
 "tips": null,
-"tags": [
-"校门口"
-]
+"tags": []
 },
 {
 "kind": "avoid",
@@ -1566,11 +1596,9 @@
 "delivery": true,
 "delivery_spot": null,
 "hours": null,
-"letter": "难吃难吃难吃难吃",
+"letter": "难吃，避雷。",
 "tips": null,
-"tags": [
-"外卖可达"
-]
+"tags": []
 }
 ]
 }

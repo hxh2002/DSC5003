@@ -3,18 +3,47 @@ import seed from './seed.json';
 const params = new URLSearchParams(location.search);
 const LOGGED_OUT = params.has('anon');
 
-let rnd = 42;
+let rnd = 42, legacyRnd = 42;
 const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+const legacyRand = () => ((legacyRnd = (legacyRnd * 16807) % 2147483647) / 2147483647);
 const now = Date.now();
 const iso = (daysAgo) => new Date(now - daysAgo * 864e5).toISOString();
+const timestamp = (value) => new Date(value).toISOString();
+const PUBLISH_START = Date.parse('2026-08-26T00:00:00+08:00');
+const PUBLISH_END = now - 60_000;
+const randomTime = (start, end = now) => start + Math.floor(rand() * Math.max(1, end - start + 1));
+const laterTime = (...values) => {
+  const start = Math.max(...values) + 1000;
+  return start < now ? randomTime(start) : now;
+};
+function shuffle(rows) {
+  const copy = [...rows];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
-const ADMIN = '00000000-0000-0000-0000-00000000000a';
+const ADMIN = '65fb0e42-6e32-450f-a15c-7781629e8fc2';
 const profiles = [
-  { id: ADMIN, display_name: '高飞', avatar_url: null, bio: '东莞校区研究员，专注潮汕牛肉火锅与宵夜。', identity: 'phd', role: 'admin', invite_code: '12345678', invited_by: null, invite_quota: 10, invited_count: 3, is_banned: false, created_at: iso(120), email: 'gaofei@cityu-dg.edu.cn' },
-  { id: 'u1', display_name: '小林同学', avatar_url: null, bio: '本科生，吃货一枚', identity: 'undergrad', role: 'user', invite_code: '22223333', invited_by: ADMIN, invite_quota: 3, invited_count: 0, is_banned: false, created_at: iso(60), email: 'lin@example.com' },
-  { id: 'u2', display_name: 'Professor Chan', avatar_url: null, bio: null, identity: 'staff', role: 'user', invite_code: '33334444', invited_by: ADMIN, invite_quota: 3, invited_count: 1, is_banned: false, created_at: iso(40), email: 'chan@example.com' },
-  { id: 'u3', display_name: '一个名字特别特别长的研究员同学', avatar_url: null, bio: '好吃的都在这', identity: 'postgrad', role: 'user', invite_code: '44445555', invited_by: 'u2', invite_quota: 3, invited_count: 0, is_banned: true, created_at: iso(20), email: 'verylongemailaddress.researcher@example.com' }
+  { id: '09ab74d7-bc02-4d78-a61a-90fb3d99aa5b', email: '357@qq.com', display_name: 'abccc', avatar_url: null, bio: null, identity: null, role: 'user', invite_code: '43176782', invited_by: ADMIN, invite_quota: 3, invited_count: 0, is_banned: false, created_at: '2026-11-10T15:52:16.543608+00:00' },
+  { id: '2a8b2e31-25ca-4814-8e51-f7b73dde3114', email: '1843596859@qq.com', display_name: '小茶猫', avatar_url: null, bio: null, identity: null, role: 'user', invite_code: '88080684', invited_by: ADMIN, invite_quota: 3, invited_count: 0, is_banned: false, created_at: '2026-11-10T15:56:20.350517+00:00' },
+  { id: '3a27dab4-9256-4f53-b099-dd6e35516395', email: '72640839@cityu-dg.edu.cn', display_name: '路不周', avatar_url: null, bio: null, identity: 'postgrad', role: 'user', invite_code: '83579923', invited_by: ADMIN, invite_quota: 3, invited_count: 0, is_banned: false, created_at: '2026-11-10T15:50:58.403921+00:00' },
+  { id: '45970107-2fc6-495e-bbb1-d918ae7293c0', email: 'yyslsxhnh@163.com', display_name: '凉仙贝', avatar_url: null, bio: null, identity: null, role: 'admin', invite_code: '99443014', invited_by: ADMIN, invite_quota: 3, invited_count: 0, is_banned: false, created_at: '2026-11-10T15:22:48.256922+00:00' },
+  { id: ADMIN, email: 'xinheng.huang@cityu-dg.edu.cn', display_name: '波奇酱', avatar_url: null, bio: null, identity: 'staff', role: 'admin', invite_code: '03925757', invited_by: null, invite_quota: 99, invited_count: 5, is_banned: false, created_at: '2026-11-10T07:53:44.771304+00:00' },
+  { id: 'e29b5ac2-83bb-4948-8152-61fff0b01b1f', email: 'chuzeyu@163.com', display_name: 'CZY', avatar_url: null, bio: null, identity: null, role: 'user', invite_code: '69254404', invited_by: ADMIN, invite_quota: 3, invited_count: 0, is_banned: false, created_at: '2026-11-10T15:24:58.000812+00:00' }
 ];
+let userBag = [];
+function nextUser() {
+  if (!userBag.length) userBag = shuffle(profiles);
+  return userBag.pop();
+}
+function publication() {
+  const author = nextUser();
+  const created = randomTime(Math.max(PUBLISH_START, Date.parse(author.created_at)), PUBLISH_END);
+  return { author_id: author.id, created_at: timestamp(created), updated_at: timestamp(created) };
+}
 
 const categories = seed.categories.map((c, i) => ({ id: i + 1, ...c }));
 const districts = seed.districts.map((d, i) => ({ id: i + 1, ...d }));
@@ -28,31 +57,58 @@ const entries = seed.entries.map((e, i) => ({
   address: e.address, price: e.price, drive_km: e.drive_km, drive_min: e.drive_min, straight_km: e.straight_km,
   dine_in: e.dine_in, delivery: e.delivery, delivery_spot: e.delivery_spot, hours: e.hours,
   letter: e.letter, tips: e.tips, cover_url: null, photos: [], is_featured: [0, 2, 5, 9].includes(i),
-  author_id: i % 7 === 0 ? ADMIN : i % 5 === 0 ? 'u1' : null, reject_reason: null, reviewed_at: null,
-  created_at: iso(58 - i), updated_at: iso(58 - i), tag_ids: e.tags.map((t) => byName(tags, t)?.id).filter(Boolean)
+  ...publication(), reject_reason: null, reviewed_at: null,
+  tag_ids: e.tags.map((t) => byName(tags, t)?.id).filter(Boolean)
 }));
 // pending / rejected samples
-entries.push({ ...entries[1], id: 101, name: '待审核：屏山村新开的猪脚饭', status: 'pending', is_featured: false, author_id: 'u1', created_at: iso(1), letter: '分量很足，猪脚卤得入味，十五块钱吃到撑。老板娘人很好，会多给一勺卤汁。', tips: '中午人多' });
-entries.push({ ...entries[3], id: 102, name: '待审核：一家很难吃的麻辣烫', kind: 'avoid', status: 'pending', is_featured: false, author_id: 'u2', created_at: iso(2) });
-entries.push({ ...entries[4], id: 103, name: '被退回的条目', status: 'rejected', reject_reason: '信息不完整，请补充地址', is_featured: false, author_id: ADMIN, created_at: iso(3) });
+entries.push({ ...entries[1], id: 101, name: '待审核：屏山村新开的猪脚饭', status: 'pending', is_featured: false, ...publication(), letter: '分量很足，猪脚卤得入味，十五块钱吃到撑。老板娘人很好，会多给一勺卤汁。', tips: '中午人多' });
+entries.push({ ...entries[3], id: 102, name: '待审核：一家很难吃的麻辣烫', kind: 'avoid', status: 'pending', is_featured: false, ...publication() });
+entries.push({ ...entries[4], id: 103, name: '被退回的条目', status: 'rejected', reject_reason: '信息不完整，请补充地址', is_featured: false, ...publication() });
 
 const ratings = [];
 for (const e of entries) {
   if (e.id % 3 === 0 || e.letter?.length > 20) {
-    for (const p of profiles) if (rand() > 0.35) ratings.push({ entry_id: e.id, user_id: p.id, score: 2 + Math.floor(rand() * 4), taste: 3 + Math.floor(rand() * 3), value: 2 + Math.floor(rand() * 4), vibe: 2 + Math.floor(rand() * 4), updated_at: iso(rand() * 30), created_at: iso(30) });
+    // 保留旧总分的随机序列，只移除小分。
+    for (const p of profiles.slice(0, 4)) if (legacyRand() > 0.35) {
+      const score = 2 + Math.floor(legacyRand() * 4);
+      legacyRand(); legacyRand(); legacyRand(); legacyRand();
+      const created = laterTime(Date.parse(e.created_at), Date.parse(p.created_at));
+      ratings.push({ entry_id: e.id, user_id: p.id, score, taste: null, value: null, vibe: null, updated_at: timestamp(created), created_at: timestamp(created) });
+    }
   }
+  if (e.status !== 'published' || e.kind === 'avoid') continue;
+  const existing = ratings.filter((r) => r.entry_id === e.id);
+  const sum = existing.reduce((total, r) => total + r.score, 0);
+  let minimum = existing.length;
+  while (minimum < 6 && sum + 5 * (minimum - existing.length) < 4 * minimum) minimum++;
+  if (sum + 5 * (minimum - existing.length) < 4 * minimum) continue;
+  const low = Math.max(2, minimum);
+  const target = low + Math.floor(rand() * (7 - low));
+  const added = target - existing.length;
+  const minFive = Math.max(0, 4 * target - sum - 4 * added);
+  const five = minFive + Math.floor(rand() * (added - minFive + 1));
+  const scores = shuffle([...Array(five).fill(5), ...Array(added - five).fill(4)]);
+  const users = shuffle(profiles.filter((p) => !existing.some((r) => r.user_id === p.id))).slice(0, added);
+  users.forEach((p, i) => {
+    const created = laterTime(Date.parse(e.created_at), Date.parse(p.created_at));
+    ratings.push({ entry_id: e.id, user_id: p.id, score: scores[i], taste: null, value: null, vibe: null, updated_at: timestamp(created), created_at: timestamp(created) });
+  });
 }
 const bodies = ['沙茶酱真的绝，下次还要来！', '人均有点贵，但牛肉确实新鲜。周末要排队半小时以上，建议工作日去。', '同意楼上，吊龙和匙柄是必点。', '外卖送到宿舍楼下大概 35 分钟，汤还是热的。', '踩雷了，等了一个小时才上菜……', 'ok', '这是一条很长很长的评论，用来测试排版在窄屏下是否会溢出：https://example.com/a/very/long/url/that/should/wrap/properly/in/the/comment/box'];
 const comments = [];
 let cid = 1;
 for (const e of entries.slice(0, 20)) {
   const n = e.id === 8 ? 5 : e.id % 4;
+  let previous = Date.parse(e.created_at);
   for (let k = 0; k < n; k++) {
-    const p = profiles[(e.id + k) % profiles.length];
-    comments.push({ id: cid++, entry_id: e.id, user_id: p.id, parent_id: k === 2 ? cid - 2 : null, body: bodies[(e.id + k) % bodies.length], is_hidden: cid % 9 === 0, edited_at: k === 1 ? iso(1) : null, created_at: iso(20 - k - e.id * 0.1) });
+    const p = nextUser();
+    const created = laterTime(previous, Date.parse(e.created_at), Date.parse(p.created_at));
+    const edited = k === 1 ? laterTime(created) : null;
+    comments.push({ id: cid++, entry_id: e.id, user_id: p.id, parent_id: k === 2 ? cid - 2 : null, body: bodies[(e.id + k) % bodies.length], is_hidden: cid % 9 === 0, edited_at: edited ? timestamp(edited) : null, created_at: timestamp(created) });
+    previous = created;
   }
 }
-const likes = comments.filter((c) => c.id % 2).map((c) => ({ comment_id: c.id, user_id: 'u1' }));
+const likes = comments.filter((c) => c.id % 2).map((c) => ({ comment_id: c.id, user_id: '09ab74d7-bc02-4d78-a61a-90fb3d99aa5b' }));
 const favorites = [{ entry_id: 1, user_id: ADMIN, created_at: iso(3) }, { entry_id: 3, user_id: ADMIN, created_at: iso(4) }, { entry_id: 6, user_id: ADMIN, created_at: iso(5) }];
 
 const me = () => (LOGGED_OUT ? null : ADMIN);
@@ -64,7 +120,10 @@ function entryCards() {
     const d = districts.find((x) => x.id === e.district_id);
     const p = prof(e.author_id);
     const rs = ratings.filter((r) => r.entry_id === e.id);
-    const avg = (k) => (rs.length ? rs.reduce((s, r) => s + (r[k] ?? 0), 0) / rs.length : null);
+    const avg = (k) => {
+      const values = rs.map((r) => r[k]).filter((v) => v != null);
+      return values.length ? values.reduce((s, v) => s + v, 0) / values.length : null;
+    };
     const tg = tags.filter((t) => e.tag_ids.includes(t.id));
     return {
       ...e, category_name: c?.name ?? null, category_hue: c?.hue ?? null, district_name: d?.name ?? null, area: d?.area ?? null,
@@ -140,11 +199,11 @@ function account() {
 const rpcs = {
   site_stats: () => ({ entries: entries.filter((e) => e.status === 'published' && e.kind === 'recommend').length, avoids: entries.filter((e) => e.status === 'published' && e.kind === 'avoid').length, researchers: profiles.length, ratings: ratings.length, comments: comments.filter((c) => !c.is_hidden).length, pending: me() ? 2 : null }),
   my_account: () => (me() ? account() : null),
-  invite_status: ({ p_code }) => (!p_code ? 'required' : p_code === '12345678' ? 'ok' : 'invalid'),
+  invite_status: ({ p_code }) => (!p_code ? 'required' : profiles.some((p) => p.invite_code === p_code) ? 'ok' : 'invalid'),
   admin_list_users: () => profiles.map((p) => ({ ...p, invited_by_name: prof(p.invited_by)?.display_name ?? null, entry_count: entries.filter((e) => e.author_id === p.id).length, comment_count: comments.filter((c) => c.user_id === p.id).length, rating_count: ratings.filter((r) => r.user_id === p.id).length, last_sign_in_at: iso(1), total_count: profiles.length })),
   save_entry: () => 999
 };
-const user = { id: ADMIN, email: 'gaofei@cityu-dg.edu.cn', user_metadata: { display_name: '高飞' } };
+const user = { id: ADMIN, email: prof(ADMIN).email, user_metadata: { display_name: prof(ADMIN).display_name } };
 const session = { user, access_token: 'x' };
 
 export const hasSupabaseConfig = true;
