@@ -47,4 +47,4 @@ jobs:
         run: |
           token="$SUPABASE_ACCESS_TOKEN"
           pooler="$(curl --fail --silent --show-error --header "Authorization: Bearer $token" "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/database/pooler" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["connection_string"])')"
-          /tmp/supabase-tools/node_modules/.bin/supabase db execute --db-url "$pooler" --file scripts/audit-production.sql
+          supabase db execute --db-url "$pooler" --file scripts/audit-production.sql
