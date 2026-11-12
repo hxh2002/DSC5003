@@ -46,5 +46,5 @@ jobs:
       - name: Audit real data before synchronization
         run: |
           token="$SUPABASE_ACCESS_TOKEN"
-          pooler="$(curl --fail --silent --show-error --header "Authorization: Bearer $token" "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/database/pooler" | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["connection_string"])')"
+          pooler="$(curl --fail --silent --show-error --header "Authorization: Bearer $token" "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/database/pooler" | python3 -c 'import json,sys,os; from urllib.parse import quote; print(json.load(sys.stdin)[0]["connection_string"].replace("[YOUR-PASSWORD]",quote(os.environ["SUPABASE_DB_PASSWORD"],safe="")))')"
           supabase db query --db-url "$pooler" --read-only --file scripts/audit-production.sql
