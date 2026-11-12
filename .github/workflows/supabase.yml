@@ -43,3 +43,9 @@ jobs:
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Apply pending migrations
         run: supabase db push --remote --yes
+      - name: Audit real data before synchronization
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          host="db.${SUPABASE_PROJECT_ID}.supabase.co"
+          psql "host=$host port=5432 dbname=postgres user=postgres sslmode=require" --set ON_ERROR_STOP=1 --no-psqlrc --pset pager=off --file scripts/audit-production.sql
