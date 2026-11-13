@@ -14,6 +14,7 @@ export async function signUp({ email, password, displayName, inviteCode }) {
     email: email.trim(),
     password,
     options: {
+      emailRedirectTo: `${location.origin}/auth/confirm`,
       data: { display_name: displayName.trim(), invite_code: inviteCode || null }
     }
   });
@@ -43,13 +44,17 @@ export async function inviteStatus(code) {
 
 // 重发验证邮件
 export async function resendConfirmation(email) {
-  const { error } = await supabase.auth.resend({ type: 'signup', email });
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim(),
+    options: { emailRedirectTo: `${location.origin}/auth/confirm` }
+  });
   if (error) throw error;
 }
 
 // 忘记密码
 export async function forgotPassword(email) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
     redirectTo: `${location.origin}/reset-password`
   });
   if (error) throw error;

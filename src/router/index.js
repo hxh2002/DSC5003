@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuth } from '@/composables/useAuth.js';
 import { safeRedirect } from '@/components/auth/redirect.js';
+import { authLinkError } from '@/lib/supabase.js';
 
 const routes = [
   { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
@@ -13,6 +14,7 @@ const routes = [
   { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue'), meta: { guest: true, bare: true } },
   { path: '/register', name: 'register', component: () => import('@/views/RegisterView.vue'), meta: { guest: true, bare: true } },
   { path: '/forgot', name: 'forgot', component: () => import('@/views/ForgotView.vue'), meta: { bare: true } },
+  { path: '/auth/confirm', name: 'auth-confirm', component: () => import('@/views/AuthConfirmView.vue'), meta: { bare: true } },
   { path: '/reset-password', name: 'reset', component: () => import('@/views/ResetPasswordView.vue'), meta: { bare: true } },
   { path: '/me', name: 'me', component: () => import('@/views/MeView.vue'), meta: { auth: true } },
   { path: '/settings', name: 'settings', component: () => import('@/views/SettingsView.vue'), meta: { auth: true } },
@@ -31,9 +33,16 @@ const router = createRouter({
   }
 });
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   const auth = useAuth();
   await auth.init();
+  // 兼容仍返回站点根路径的旧邮件；失败状态只处理首次页面进入。
+  if (!from.matched.length && authLinkError && !['auth-confirm', 'reset'].includes(to.name)) {
+    return { name: 'auth-confirm', replace: true };
+  }
+  if (auth.recovering.value && to.name !== 'reset') {
+    return { name: 'reset', replace: true };
+  }
   if (to.meta.auth && !auth.isLoggedIn.value) {
     return { name: 'login', query: { redirect: to.fullPath } };
   }

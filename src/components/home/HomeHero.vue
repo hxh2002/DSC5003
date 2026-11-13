@@ -32,7 +32,8 @@ function submit() {
         <span class="eyebrow">Food Research Programme</span>
       </div>
 
-      <h1 class="headline rise" style="--i: 1">城莞周边，<br /><span class="accent">好好吃饭。</span></h1>
+      <h1 class="headline rise" style="--i: 1">诚实研究<span class="accent">城食</span></h1>
+      <p lang="en" class="tagline rise" style="--i: 1">True reviews. For CityUers.</p>
 
       <form class="search rise" style="--i: 2" role="search" @submit.prevent="submit">
         <AppIcon name="search" :size="20" class="search-ico" />
@@ -103,10 +104,16 @@ function submit() {
   background: var(--line-strong);
 }
 .headline {
-  font-size: var(--fs-display);
+  font-size: clamp(2rem, 6vw, 4.75rem);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tagline {
+  margin-top: -12px;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
 }
 .accent {
   color: var(--accent);

@@ -35,7 +35,7 @@ file_size_limit = "10MiB"
 [auth]
 enabled = true
 site_url = "http://localhost:5173"
-additional_redirect_urls = ["http://localhost:5173/reset-password", "http://127.0.0.1:5173/reset-password"]
+additional_redirect_urls = ["http://localhost:5173/auth/confirm", "http://127.0.0.1:5173/auth/confirm", "http://localhost:5173/reset-password", "http://127.0.0.1:5173/reset-password"]
 jwt_expiry = 3600
 enable_signup = true
 minimum_password_length = 8
@@ -44,3 +44,11 @@ minimum_password_length = 8
 enabled = true
 double_confirm_changes = true
 enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "确认邮箱，即刻开饭 · Confirm your email | 美食研究计划"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "重设你的密码 · Reset your password | 美食研究计划"
+content_path = "./supabase/templates/recovery.html"
