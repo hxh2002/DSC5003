@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AppIcon from './AppIcon.vue';
 import BrandLogo from './BrandLogo.vue';
@@ -11,6 +11,7 @@ const route = useRoute();
 const router = useRouter();
 const { account, isLoggedIn, isAdmin, logout } = useAuth();
 const menuOpen = ref(false);
+const accountMenu = ref(null);
 
 const links = computed(() => [
   { to: '/', label: '首页', icon: 'home', match: (p) => p === '/' },
@@ -26,6 +27,12 @@ const tabs = computed(() => [
   links.value[3],
   { to: isLoggedIn.value ? '/me' : '/login', label: '我的', icon: 'user', match: (p) => p.startsWith('/me') || p.startsWith('/login') || p.startsWith('/register') || p.startsWith('/admin') || p.startsWith('/settings') }
 ]);
+
+function onDocumentClick(event) {
+  if (menuOpen.value && !accountMenu.value?.contains(event.target)) menuOpen.value = false;
+}
+document.addEventListener('click', onDocumentClick);
+onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick));
 
 async function doLogout() {
   menuOpen.value = false;
@@ -53,12 +60,12 @@ async function doLogout() {
         <ThemeToggle />
         <RouterLink to="/submit" class="btn btn-primary only-wide"><AppIcon name="pen" :size="16" />写推荐信</RouterLink>
         <template v-if="isLoggedIn">
-          <div class="me only-wide" @mouseleave="menuOpen = false">
-            <button class="me-btn" :aria-expanded="menuOpen" aria-label="账号菜单" @click="menuOpen = !menuOpen">
+          <div ref="accountMenu" class="me only-wide">
+            <button class="me-btn" :aria-expanded="menuOpen" aria-controls="account-menu" aria-label="账号菜单" @click="menuOpen = !menuOpen">
               <UserAvatar :src="account?.avatar_url" :name="account?.display_name" :size="34" />
             </button>
             <Transition name="menu">
-              <div v-if="menuOpen" class="menu card" @click="menuOpen = false">
+              <div v-if="menuOpen" id="account-menu" class="menu card" @click="menuOpen = false">
                 <div class="menu-head">
                   <strong>{{ account?.display_name }}</strong>
                   <span class="muted">{{ account?.email }}</span>
