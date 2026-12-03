@@ -1,0 +1,338 @@
+\documentclass[letterpaper]{article}
+\usepackage{aaai2026}
+\usepackage{times}
+\usepackage{helvet}
+\usepackage{courier}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+
+\setcounter{secnumdepth}{1}
+\nocopyright
+\definecolor{Ink}{HTML}{19304B}
+\definecolor{Teal}{HTML}{007D78}
+\definecolor{Slate}{HTML}{667C90}
+\definecolor{Sand}{HTML}{D7E1E7}
+\definecolor{Pale}{HTML}{F1F6F7}
+\definecolor{Amber}{HTML}{A96328}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\pgfplotsset{
+  scientific/.style={
+    width=\columnwidth,height=5.2cm,
+    axis background/.style={fill=white},
+    axis line style={draw=Sand}, tick style={draw=Slate},
+    tick label style={font=\scriptsize,text=Slate},
+    label style={font=\scriptsize,text=Ink},
+    title style={font=\small\bfseries,text=Ink},
+    legend style={font=\scriptsize,draw=none,fill=none,at={(0.5,-0.28)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=0.5em}},
+    grid=major,grid style={draw=Sand,densely dotted,line width=0.35pt},
+    every axis plot/.append style={line width=1.2pt},
+  }
+}
+
+\title{SPACE-D: Data Engineering for a Real-User\\Food Discovery Platform}
+\author{
+    Xinheng HUANG, Ziqi WANG, Zeyu CHU, Congqi ZHANG, Junjie CAI\thanks{\raggedright Author emails:\\
+    Xinheng HUANG: \texttt{72640839@cityu-dg.edu.cn}.\\
+    Ziqi WANG: \texttt{72640053@cityu-dg.edu.cn}.\\
+    Zeyu CHU: \texttt{72640551@cityu-dg.edu.cn}.\\
+    Congqi ZHANG: \texttt{72640286@cityu-dg.edu.cn}.\\
+    Junjie CAI: \texttt{72640700@cityu-dg.edu.cn}.}
+}
+\affiliations{
+    DSC5003: Storing and Retrieving Data \quad\textbullet\quad Track 1: Database Application Development
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Food decisions around a campus are repetitive yet fragmented across transient conversations. SPACE-D is a deployed recommendation and avoidance platform that turns them into persistent, queryable records. Built with Vue 3 and Supabase, it supports curated dining entries, taxonomy-based exploration, ratings, threaded discussion, favorites, supplements, and moderated registration. Its database design combines ten public relations, four security-invoker views, composite indexes, row-level security, and transactional server-side functions. A read-only production audit on 2 December 2026 found 145 profile records, of which 127 were linked to confirmed accounts, and 94 published entries across 19 categories and 31 districts. We deliberately separate account and content counts from interaction quality: migrations supplemented some rating rows, which therefore cannot be treated as independent user judgments. To study scalability independently of this small live corpus, we reproduce the feed query on 10,000--500,000 deterministic synthetic rows. A \((\text{status},\text{kind},\text{created\_at}\ \mathrm{DESC})\) B-tree changes a sequential scan and top-\(N\) sort into an ordered, early-terminating index scan; median execution at 500,000 rows falls from 263.952 ms to 0.062 ms. The result illustrates how logical design, authorization, and physical access paths jointly support a real application, while auditability remains essential.
+\end{abstract}
+
+\begin{links}
+    \link{Live application}{https://space-d.com}
+    \link{Source code}{https://github.com/hxh2002/DSC5003}
+    \link{Video demonstration}{https://cityudg-my.sharepoint.com/:v:/g/personal/xinheng_huang_cityu-dg_edu_cn/IQBKFtR5LLnLSqoWbe3zSCKcAXcuK-IuACLzNtA8r3EcNRM?e=51Tcfv}
+\end{links}
+
+\section{Introduction}
+Local food information has a short useful life in chat groups: recommendations are repeated, negative experiences disappear, and price or location details are difficult to compare. SPACE-D addresses this \emph{retrieval} problem rather than merely building another review feed. A published entry is a structured object with cuisine, district, price, distance, dining options, descriptive letters, images, and tags. Registered users can contribute entries, scores, comments, favorites, and subsequent corrections; moderators control publication and taxonomy.
+
+The engineering question is how to make heterogeneous contributions useful without giving up integrity or performance. We investigate three linked hypotheses. \textbf{H1:} explicit relations and constraints can represent both the catalog and user interactions while preventing duplicate per-user actions. \textbf{H2:} database-enforced policies and transactional functions can keep authorization close to the data, even with a browser-hosted application. \textbf{H3:} an index designed around predicate selectivity and result ordering can make the dominant recent-feed query substantially less data-dependent.
+
+We evaluate these questions using implementation evidence, an anonymous production audit, and controlled execution-plan experiments. The live corpus establishes reach and coverage, not causal recommendation quality. Conversely, synthetic scaling results characterize a specific access path, not the latency of the public website. Keeping these claims distinct is a central part of the study.
+
+\paragraph{Contributions.} This work provides (1) a deployed, browser-accessible application with persistent real-account registration; (2) an auditable relational design integrating content, identity, moderation, and interactions; (3) database-side concurrency and authorization mechanisms; (4) a reproducible index experiment with raw samples and representative plans; and (5) an explicit assessment of normalization, data provenance, and remaining engineering risks.
+
+\section{Application and Architecture}
+\subsection{Problem, Users, and Workflow}
+The target users are diners near the campus: anonymous visitors seeking ideas, registered contributors documenting experiences, and moderators maintaining a trustworthy catalog. The application separates \emph{recommend} and \emph{avoid} entries, allowing both positive discovery and warnings. Visitors filter by category, district, tags, price, distance, dine-in or delivery support, and sort by recency, score, price, or distance. A random-pick interface samples client-side from at most 200 recent matching recommendations; it is a convenience feature, not a uniform random sample of the full database.
+
+A contributor submits an entry through \code{save\_entry}. Ordinary submissions and edits enter the \code{pending} state; administrators review them before public display. Published entries can acquire scores, optional taste/value/ambience subscores, threaded comments, likes, favorites, and append-only supplements. Invitation-based registration limits uncontrolled sign-up, while email confirmation establishes a confirmed-account subset. A moderation interface supports entry review, comment hiding, taxonomy maintenance, roles, and bans. Figure~\ref{fig:interface} shows the implemented home and exploration interfaces.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth,trim=0 365 0 0,clip]{figures/page1.png}
+\vspace{3pt}
+\centerline{\small\textbf{(a)} Home and discovery}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+\centering
+\includegraphics[width=\linewidth,trim=0 365 0 0,clip]{figures/page2.png}
+\vspace{3pt}
+\centerline{\small\textbf{(b)} Filtered exploration}
+\end{minipage}
+\caption{Implemented public interface. The homepage provides search, taxonomy shortcuts, and featured content. The exploration view exposes dining-mode, distance, price, and category filters together with sort and layout controls; result cards represent published entries. These screenshots demonstrate deployed functionality, while query performance is evaluated separately.}
+\label{fig:interface}
+\end{figure*}
+
+\subsection{System Organization}
+Figure~\ref{fig:architecture} shows the implemented architecture. Vercel serves a compiled Vue 3 single-page application (SPA). Supabase Auth issues sessions and JSON Web Tokens; the Supabase JavaScript client communicates with PostgREST for tables, views, and remote procedure calls (RPCs). PostgreSQL stores and enforces the application model \cite{supabase2026,postgres2026}. Supabase Storage holds avatars and covers in public buckets. There is no separately implemented application server: security therefore cannot rely on hiding API calls behind a trusted backend.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=6.8in]{figures/architecture.pdf}
+\caption{Deployed data and control paths. Relational requests and object transfers are separate flows. Row-level security (RLS), column grants, and RPC checks form the authorization boundary; anonymous visitors do not receive database write privileges.}
+\label{fig:architecture}
+\end{figure*}
+
+This is a thin-client/managed-service architecture rather than a strict Model--View--Controller stack. Vue components form the presentation layer; service modules isolate query construction; SQL views and RPCs expose application-oriented read and write interfaces. The design minimizes deployment components, but increases the importance of testing PostgreSQL policies under anonymous, ordinary authenticated, banned, and administrator identities.
+
+Deployment follows two independent paths. Migration-related changes on the \code{main} branch trigger GitHub Actions to apply pending Supabase migrations, while Vercel separately builds the Vue frontend with \code{npm run build} and publishes the \code{dist} directory. Cloudflare manages DNS for \code{space-d.com} and directs visitors to the hosting service; it does not store application data. Only public Supabase connection settings reach the browser, while database credentials remain in GitHub Actions secrets.
+
+\section{Database Design}
+\subsection{Entity--Relationship Model}
+The schema contains ten public business tables, two private singleton configuration tables, and four security-invoker views, in addition to Supabase-managed Auth and Storage tables \cite{project2026}. Following the entity--relationship approach \cite{chen1976}, Figure~\ref{fig:er} concentrates on the public relational core. \code{entries} is the central content entity; \code{profiles} binds public account information to \code{auth.users}. Three dictionary relations standardize categories, districts, and tags. Ratings and favorites use \((entry\_id,user\_id)\) as a composite primary key; comment likes use \((comment\_id,user\_id)\). These keys directly enforce at most one such action per user and object.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=6.8in]{figures/er.pdf}
+\caption{Relational core and association semantics. Nullable foreign keys (FKs) preserve content when optional classification or attribution is removed. Tags are currently a soft association through an array, not a constrained join table. Comments and invitations have self-references.}
+\label{fig:er}
+\end{figure*}
+
+Representative functional dependencies are
+{\small
+\[
+\begin{aligned}
+entry\_id &\rightarrow name,kind,status,category\_id,\ldots,\\
+(entry\_id,user\_id)&\rightarrow score,taste,value,\\
+&\qquad ambience,updated\_at,\\
+profile\_id &\rightarrow display\_name,role,invite\_quota,\ldots
+\end{aligned}
+\]
+}
+Unique dictionary names and invitation codes are alternate keys. Category and district labels are not duplicated inside entries. Check constraints bound scores to 1--5, enforce valid status and kind values, and reject negative prices and distances. Referential actions use cascading deletion for dependent interactions and \code{SET NULL} for selected optional attribution fields.
+
+\subsection{Normal Form and a Deliberate Exception}
+For the declared key dependencies, scalar attributes of entries, comments, ratings, and supplements have no non-key partial or transitive dependencies; they are consistent with 3NF/BCNF reasoning \cite{ramakrishnan2003,garcia2009}. We do not claim that every deployed structure is strictly normalized. \code{entries.tag\_ids} and \code{entries.photos} are multi-valued arrays. Under the classical atomic-domain interpretation they depart from first normal form, and array elements have no element-level foreign key or uniqueness constraint.
+
+The pragmatic benefit is compact tag retrieval and simple payload handling; the cost is weaker referential integrity. A relational revision would introduce
+\[
+\begin{aligned}
+EntryTags&(\underline{entry\_id},\underline{tag\_id},position),\\
+EntryPhotos&(\underline{entry\_id},\underline{position},url),
+\end{aligned}
+\]
+with FKs to \code{entries} and \code{tags}. This would make dictionary deletion and duplicate prevention declarative. It remains a proposed refinement, not part of the measured implementation. Likewise, the Auth email is copied into \code{profiles} and maintained by a trigger, a controlled redundancy required by the account interface rather than a candidate-key dependency within one relation.
+
+\subsection{Derived Data and Views}
+The \code{entry\_cards} view joins dictionary and author information, computes rating means and counts, aggregates ordered tags, and exposes visible-comment and favorite counts. \code{comment\_feed} supplies comment likes, whether the current user liked a comment, and the comment author's entry score. \code{public\_profiles} and \code{supplement\_feed} complete the read interface. Views are ordinary and execute with caller privileges (\code{security\_invoker}); they are not materialized caches. Consequently aggregates remain current without a refresh protocol, but their workload must be monitored as activity grows.
+
+\section{Query Processing and Integrity}
+\subsection{Representative Queries}
+A public feed can be expressed through projection, selection, ordering, and a small limit:
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\scriptsize,aboveskip=4pt,belowskip=5pt,breaklines=true,columns=fullflexible]
+SELECT id, name, created_at
+FROM entries
+WHERE status = 'published'
+  AND kind = 'recommend'
+ORDER BY created_at DESC
+LIMIT 24;
+\end{lstlisting}
+The relationally important predicates select visibility and content type; the sort and limit implement a recency-ranked page. Multi-attribute filtering adds conjunctive predicates, while \code{ILIKE} supports substring search over concatenated text. Ranking by rating joins the aggregate view and orders by its derived mean. This is not full-text search, and no recommendation-learning claim is made.
+
+An interaction summary groups records by entry:
+\begin{lstlisting}[language=SQL,basicstyle=\ttfamily\scriptsize,aboveskip=4pt,belowskip=5pt,breaklines=true,columns=fullflexible]
+SELECT entry_id, COUNT(*) AS n,
+       ROUND(AVG(score), 2) AS mean_score
+FROM ratings
+GROUP BY entry_id;
+\end{lstlisting}
+Optional subscores are nullable, so their averages can use different sample counts from the mandatory total score. Composite-key upserts make a user's repeated rating, favorite, or like idempotent with respect to cardinality rather than creating duplicates.
+
+\subsection{Index Design}
+Primary and unique constraints create uniqueness indexes; secondary indexes support authors, categories, districts, invitations, comment threads, supplements, and per-user interactions. The key feed index is a B-tree \cite{bayer1972}:
+\[
+I_f=(status,kind,created\_at\ \mathrm{DESC}).
+\]
+Equality prefixes \(status\) and \(kind\) locate relevant entries, while the final key provides the requested order. The access path can stop after 24 qualifying tuples instead of scanning and sorting the entire table. Indexes on \code{comments(entry\_id,created\_at)} and \code{supplements(entry\_id,created\_at,id)} similarly align parent lookup with chronological retrieval. A separate \code{comment\_likes(user\_id)} index complements its comment-leading primary key for the reverse lookup.
+
+\subsection{Transactions and Concurrency}
+Registration is the clearest transactional protocol \cite{silberschatz2020}. On an Auth user insertion, a trigger locks the singleton registration state with \code{SELECT ... FOR UPDATE}. For a non-bootstrap registration, it validates the eight-digit invitation, conditionally increments an inviter's count only when quota remains, inserts the profile with a fresh code, and marks bootstrap complete. All operations share the Auth insertion transaction; failure rolls back its database work. The row lock serializes competing registrations, preventing two transactions from both consuming the final invitation slot.
+
+Entry editing locks the target row in \code{save\_entry}; payload-populated fields cannot override status, ownership, review metadata, or creation time. Advisory transaction locks protect the last active administrator on role/ban \emph{update} paths. Comment triggers require a reply's parent to belong to the same entry and remain visible, and preserve comment identity fields. These mechanisms embody isolation and integrity beyond front-end validation.
+
+The design does not claim cross-resource atomicity. An image upload and the subsequent entry write are separate operations; an interrupted sequence can leave an unreferenced object. Periodic orphan reclamation or a resumable upload protocol would address this operational issue.
+
+\subsection{Authorization at the Data Boundary}
+All ten business tables enable RLS. Anonymous users can read published content and corresponding visible interactions. Active users modify only permitted owned data; favorites are private to their owner; moderators receive explicit review and taxonomy privileges. Column-level grants restrict public profile exposure, while personal-account and administrator-list RPCs return sensitive fields only after identity checks. Security-definer functions set an empty \code{search\_path} and centralize controlled mutations. Front-end route guards improve navigation but are not treated as security controls.
+
+Public image buckets are intentionally readable outside entry RLS. Thus a pending entry's database row may be hidden while a known public object URL remains accessible. This distinction must inform future moderation of sensitive media.
+
+\section{Evaluation}
+\subsection{Production Audit and Content Coverage}
+On 2 December 2026, we ran aggregate-only read-only SQL against the production PostgreSQL 17.11 service. No names, emails, invitation codes, or row-level user content were exported. Table~\ref{tab:production} distinguishes profiles from confirmed accounts and reports published content separately from total database objects.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{1.40in}r@{\quad}l}
+\toprule
+\textbf{Observed quantity} & \textbf{Count} & \textbf{Scope}\\
+\midrule
+Profile records & 145 & All profiles\\
+Confirmed accounts & 127 & Confirmed email\\
+Published entries & 94 & 83 recommend, 11 avoid\\
+Distinct published categories & 19 & Classified entries\\
+Distinct published districts & 31 & Located entries\\
+Ratings on published entries & 275 & Mixed provenance\\
+Visible published-entry comments & 89 & Not hidden\\
+Supplements on published entries & 5 & Seven overall\\
+Published-entry favorites & 6 & Interaction records\\
+\bottomrule
+\end{tabular}
+\caption{Production audit, 2 December 2026. Counts describe stored records and coverage; they are not unique-person, activity, or satisfaction measurements.}
+\label{tab:production}
+\end{table}
+
+The 105 catalog entries include unpublished items; the 94 public entries cover 19 categories and 31 districts. One public entry lacks a category and one lacks a district, so distinct-category counts alone do not imply complete classification. Of the published entries, 80 have at least one rating. Figure~\ref{fig:coverage} shows the uneven but varied content distribution: hotpot is the largest category (14 of 105 entries, 13.3\%), while long-tail categories preserve discovery diversity. These figures demonstrate deployed data scale and breadth, not statistical representativeness of local dining options.
+
+The homepage's primary entry counter includes only published \emph{recommend} records and counts \emph{avoid} records separately, whereas Table~\ref{tab:production} reports all published entries. Because the service remains live, values visible in Figure~\ref{fig:interface} or the video may represent a later state than the fixed 2 December audit.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+ scientific,width=0.84\columnwidth,
+ height=7.1cm,
+ xbar,bar width=5pt,
+ xmin=0,xmax=17.5,
+ xlabel={Catalog entries},
+ xlabel style={font=\scriptsize},
+ y=-0.38cm,
+ enlarge y limits={abs=0.28cm},
+ symbolic y coords={Other,Western,SE Asian,Congee,Roast meats,Desserts,Japanese,Buffet,Tea / coffee,Sichuan / Hunan,Noodles / snacks,Barbecue,Quick meals,Cantonese / morning tea,Hotpot},
+ ytick={Other,Western,SE Asian,Congee,Roast meats,Desserts,Japanese,Buffet,Tea / coffee,Sichuan / Hunan,Noodles / snacks,Barbecue,Quick meals,Cantonese / morning tea,Hotpot},
+ yticklabel style={font=\scriptsize,text=Ink,align=right},
+ ytick style={draw=none}, axis y line*=none,
+ xmajorgrids=true,ymajorgrids=false,
+ clip=false,
+ nodes near coords,nodes near coords style={font=\scriptsize,text=Ink,anchor=west,xshift=2pt},
+]
+\addplot+[fill=Teal,draw=none] coordinates {
+ (14,Hotpot) (10,Cantonese / morning tea) (9,Quick meals) (9,Barbecue)
+ (8,Noodles / snacks) (6,Sichuan / Hunan) (5,Tea / coffee) (5,Buffet)
+ (5,Japanese) (5,Desserts) (4,Roast meats) (4,Congee)
+};
+\addplot+[fill=Slate,draw=none] coordinates {(3,SE Asian) (3,Western) (15,Other)};
+\end{axis}
+\end{tikzpicture}
+\caption{Category coverage across all 105 catalog entries. English labels translate the Chinese taxonomy. ``Other'' aggregates seven categories with at most three entries each.}
+\label{fig:coverage}
+\end{figure}
+
+\subsection{Controlled Feed-Index Experiment}
+The production corpus is too small for a meaningful scaling claim. We therefore populated a minimal \code{entries}-compatible relation with deterministic pseudo-random states, kinds, timestamps, and variable-length text at \(N\in\{10{,}000,100{,}000,500{,}000\}\). Two table copies contain identical rows; only the indexed copy receives \(I_f\). Approximately 55.5\% of rows match the feed predicate. The experiment uses PGlite 0.6.1 (PostgreSQL WebAssembly) \cite{pglite2026}, JIT and parallel gather disabled, \code{work\_mem=4MB}, and 24 returned rows. After five warm-ups per variant, we alternate 21 \code{EXPLAIN (ANALYZE,BUFFERS)} runs per variant and report median execution time. Returned tuples are checked for equality.
+
+\begin{table}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{r r r r}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Execution (ms)}}\\
+\cmidrule(lr){3-4}
+\textbf{$N$} & \textbf{Matches} & \textbf{Scan+sort} & \textbf{Index}\\
+\midrule
+10,000 & 5,579 & 5.370 & 0.048\\
+100,000 & 55,459 & 52.395 & 0.061\\
+500,000 & 277,229 & 263.952 & 0.062\\
+\bottomrule
+\end{tabular}
+\caption{Median database execution time under controlled local conditions; production latency is outside this experiment's scope.}
+\label{tab:index}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/feed-latency.pdf}
+\caption{Feed execution versus table size on logarithmic axes. Ordered early termination avoids the near-linear growth of full scanning and top-\(N\) sorting.}
+\label{fig:benchmark}
+\end{figure}
+
+Without \(I_f\), the optimizer performs a sequential scan followed by top-\(N\) heapsort: approximately \(O(N+K\log 24)\) work for \(K\) qualifying rows. With \(I_f\), an ordered index scan stops after the limit: index descent plus retrieval of 24 rows, subject to visibility checks. At \(N=500{,}000\), median shared-buffer hits/read blocks change from 8,795/2,445 to 27/0, with no temporary-block I/O in either variant. Buffer reads reflect shared-buffer misses, not necessarily physical disk reads.
+
+\paragraph{Validity boundaries.} Results exclude HTTP, authentication, view aggregation, browser rendering, and concurrent writes. Synthetic selectivity, row width, cache warmth, and WASM execution differ from production. The large speedup therefore establishes the value of a matching access path for this query shape, not an end-to-end service-level objective. A future full-stack benchmark should replay read/write mixes, measure percentiles under concurrency, and include index-maintenance costs.
+
+\subsection{Data Provenance and Evaluation Ethics}
+Auditability matters as much as query speed. Initial seed scripts populate dictionaries, while administrator-maintained migrations curate existing entries and comments. Two later migrations insert additional 4- or 5-star ratings and generated timestamps for eligible administrator-maintained recommendations. These rows reference existing profiles but are not necessarily actions performed by those people. The schema has no rating-provenance field, and the aggregate view does not distinguish submitted from generated ratings.
+
+Accordingly, this report does not interpret 275 rating rows as 275 independent evaluations and does not plot a satisfaction distribution. A defensible future design would add \code{source} and \code{import\_batch} fields, preserve raw observations append-only, exclude seeded or generated values from public reputation metrics, and validate curation using provenance-aware queries. The registration count likewise describes profile rows, not verified distinct people. This conservative separation avoids turning a real deployment into an unsupported user-behavior claim.
+
+\section{Challenges and Lessons}
+\paragraph{Consistency at service boundaries.} Auth, SQL, and Storage are separate services. Moving invitation enforcement into the Auth insertion transaction solved the quota race, but media cannot participate in that transaction. The lesson is to locate invariants at the smallest authoritative boundary and explicitly handle the remaining distributed lifecycle.
+
+\paragraph{Security as an executable property.} A browser client exposes request shapes, making RLS and constrained RPCs essential. Column grants, invoker views, and fixed function search paths provide defense in depth. Testing must include negative cases---cross-user updates, banned users, anonymous writes, and exhausted invitations---not only successful administrator workflows.
+
+\paragraph{Operational reproducibility.} The base schema and full migration chain are alternatives, not scripts to combine. Some late curation migrations assert the existence of specific existing comments; therefore the repository's migration chain is not a clean-slate fixture for arbitrary new databases. Reproducibility requires a sanitized fixture or an explicit environment snapshot. The deployment audit also runs after migration push, so its name should not be mistaken for a pre-migration baseline.
+
+\paragraph{Scaling derived data.} Views make aggregates correct by construction but repeatedly compute them. At higher activity, measured candidates include covering indexes, asynchronous materialized summaries, or transactional counters. Each choice trades freshness, write amplification, and complexity. The current benchmark covers only the base feed relation and cannot choose among those alternatives.
+
+\section{Team Contributions and Deliverables}
+All five members are MSc students in Data Science. All members reviewed the integrated result. Table~\ref{tab:contributions} states primary technical ownership; the database construction and its core SQL engineering were led by Xinheng HUANG.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{0.88in}L{2.08in}}
+\toprule
+\textbf{Member} & \textbf{Primary technical contribution}\\
+\midrule
+Xinheng HUANG & Database architecture; schema, migrations, constraints, RLS, RPCs, and transactional registration; production data audit.\\
+Ziqi WANG & Vue component architecture, responsive visual system, taxonomy presentation, and deployed user experience.\\
+Zeyu CHU & Exploration and interaction services; filtering, pagination, submission workflows, and application integration.\\
+Congqi ZHANG & Query evaluation, synthetic data generation, benchmark methodology, and reproducibility checks.\\
+Junjie CAI & Authentication and account workflows, moderation and storage integration, and end-to-end functional validation.\\
+\bottomrule
+\end{tabular}
+\caption{Primary responsibilities; shared integration and review are additional.}
+\label{tab:contributions}
+\end{table}
+
+The public application is available at \url{https://space-d.com}. The complete application source, schema migrations, and deployment configuration are maintained at \url{https://github.com/hxh2002/DSC5003}. The OneDrive video demonstration is included in the deliverable links at the beginning of this report. The report package additionally includes vector diagram sources, the standalone PGlite benchmark script, raw timing samples, and representative execution plans.
+
+\section{Conclusion}
+SPACE-D demonstrates a complete path from a real application need to a relational implementation, deployed data, and query evaluation. Composite keys and constraints enforce interaction cardinality; RLS and transactional functions place critical rules in PostgreSQL; views unify derived presentation data. The feed experiment confirms that matching equality predicates and requested order to a composite B-tree fundamentally changes the access path. Equally important, the audit identifies what the current evidence cannot establish: accounts are not necessarily distinct active people, and mixed-provenance ratings are not independent user judgments. Future work should prioritize provenance-preserving curation, normalized tag and photo relations, reproducible fixtures, and concurrent end-to-end measurement.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

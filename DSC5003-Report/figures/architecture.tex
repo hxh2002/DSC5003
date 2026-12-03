@@ -1,0 +1,75 @@
+% TikZ fragment. Requires \usepackage{tikz} and \usetikzlibrary{arrows.meta}.
+\begingroup
+\definecolor{sdarchNavy}{HTML}{19304B}%
+\definecolor{sdarchTeal}{HTML}{007D78}%
+\definecolor{sdarchSlate}{HTML}{465A6E}%
+\definecolor{sdarchRule}{HTML}{A5B5C3}%
+\definecolor{sdarchPaper}{HTML}{F4F7FA}%
+\definecolor{sdarchMint}{HTML}{EDF7F6}%
+\definecolor{sdarchAmber}{HTML}{A96328}%
+\definecolor{sdarchCream}{HTML}{FFFAF4}%
+\begin{tikzpicture}[
+  x=1in,y=1in,
+  font=\sffamily\fontsize{8.5}{10.4}\selectfont,
+  text=sdarchSlate,
+  panel/.style={draw=sdarchRule,fill=white,line width=.5pt,rounded corners=3pt},
+  service/.style={panel,fill=sdarchPaper},
+  name/.style={anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{10}{12}\selectfont,text=sdarchNavy},
+  detail/.style={anchor=west,inner sep=0pt,align=left},
+  flow/.style={draw=sdarchNavy,line width=.7pt,-{Latex[length=4pt,width=4pt]}},
+  exchange/.style={flow,{Latex[length=4pt,width=4pt]}-{Latex[length=4pt,width=4pt]}},
+  label/.style={fill=sdarchCream,inner xsep=2pt,inner ysep=1.5pt,anchor=south},
+]
+\path[use as bounding box] (0,0) rectangle (6.8,-2.62);
+
+% Managed backend boundary; the browser reaches these services from the SPA.
+\draw[draw=sdarchAmber,fill=sdarchCream,line width=.65pt,rounded corners=5pt]
+  (3.28,-.04) rectangle (6.76,-2.58);
+\node[name,text=sdarchAmber] at (3.42,-.20) {Supabase};
+\node[anchor=east,inner sep=0pt] at (6.61,-.20) {Managed backend};
+
+\draw[panel] (.04,-.38) rectangle (1.44,-2.38);
+\draw[panel,fill=sdarchMint] (1.75,-.38) rectangle (3.05,-2.38);
+\draw[draw=sdarchRule,line width=.45pt] (.04,-.76) -- (1.44,-.76);
+\draw[draw=sdarchRule,line width=.45pt] (1.75,-.76) -- (3.05,-.76);
+\node[name] at (.16,-.57) {Browser users};
+\node[name] at (1.87,-.57) {Vue 3 SPA};
+\foreach \y/\role/\action in {
+  -.98/Public/Browse published items,
+  -1.45/Registered/Submit and interact,
+  -1.92/Moderator/Review submissions}{
+  \node[detail,text=sdarchNavy] at (.16,\y) {\bfseries \role};
+  \node[detail] at (.16,{\y-.19}) {\action};
+}
+\node[detail,text=sdarchTeal] at (1.87,-1.03) {\bfseries Hosted on Vercel};
+\node[detail] at (1.87,-1.42) {Static app delivery};
+\node[detail] at (1.87,-1.82) {UI runs in the\\browser};
+\draw[flow] (1.44,-1.38) -- (1.75,-1.38);
+
+\draw[service] (4.32,-.40) rectangle (5.54,-.96);
+\node[name] at (4.42,-.57) {Auth};
+\node[detail] at (4.42,-.77) {Sessions and JWTs};
+
+\draw[service] (4.32,-1.08) rectangle (5.54,-1.71);
+\node[name] at (4.42,-1.25) {PostgREST};
+\node[detail] at (4.42,-1.48) {Tables, views, RPC};
+
+\draw[service] (5.71,-1.08) rectangle (6.61,-1.71);
+\node[name] at (5.78,-1.25) {PostgreSQL};
+\node[detail] at (5.78,-1.49) {Grants, RLS,\\RPC checks};
+\draw[flow] (5.54,-1.40) -- (5.71,-1.40);
+
+\draw[panel,draw=sdarchTeal,fill=sdarchMint] (4.32,-1.83) rectangle (6.61,-2.39);
+\node[name,text=sdarchTeal] at (4.42,-1.95) {Storage};
+\node[detail] at (4.42,-2.11) {Public buckets: \texttt{avatars}, \texttt{covers}};
+\node[detail] at (4.42,-2.27) {Public reads; uploads require sign-in};
+
+\draw[exchange] (3.05,-.68) -- (4.32,-.68);
+\node[label] at (3.77,-.67) {Sign-in / session};
+\draw[exchange] (3.05,-1.40) -- (4.32,-1.40);
+\node[label] at (3.77,-1.39) {Queries / RPC};
+\draw[exchange,draw=sdarchTeal] (3.05,-2.12) -- (4.32,-2.12);
+\node[label,text=sdarchTeal] at (3.77,-2.11) {Media transfer};
+\node[detail,text=sdarchAmber] at (3.42,-2.48) {No anonymous database writes.};
+\end{tikzpicture}%
+\endgroup

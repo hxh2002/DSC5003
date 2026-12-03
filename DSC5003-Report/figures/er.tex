@@ -1,0 +1,90 @@
+% TikZ fragment. Requires \usepackage{tikz} and \usetikzlibrary{arrows.meta}.
+\begingroup
+\definecolor{sderNavy}{HTML}{19304B}%
+\definecolor{sderTeal}{HTML}{007D78}%
+\definecolor{sderSlate}{HTML}{465A6E}%
+\definecolor{sderRule}{HTML}{A5B5C3}%
+\definecolor{sderPaper}{HTML}{F4F7FA}%
+\definecolor{sderMint}{HTML}{EDF7F6}%
+\definecolor{sderAmber}{HTML}{A96328}%
+\definecolor{sderCream}{HTML}{FFFAF4}%
+\begin{tikzpicture}[
+  x=1in,y=1in,
+  font=\sffamily\fontsize{8.5}{10.4}\selectfont,
+  text=sderSlate,
+  row/.style={anchor=west,inner sep=0pt},
+  title/.style={row,text=sderNavy,font=\ttfamily\bfseries\fontsize{9.5}{11}\selectfont},
+  frame/.style={draw=sderRule,line width=.5pt,rounded corners=2.5pt},
+  fklink/.style={draw=sderNavy,line width=.65pt,-{Latex[length=4pt,width=4pt]}},
+]
+\path[use as bounding box] (0,0) rectangle (6.8,-3.92);
+
+% Cards are positioned independently of the text metrics of the host document.
+\newcommand{\sderCard}[6]{%
+  \path[fill=#5,rounded corners=2.5pt] (#1,#2) rectangle (#3,#4);
+  \fill[white] ({#1+.005},{#2-.28}) rectangle ({#3-.005},{#4+.032});
+  \draw[frame] (#1,#2) rectangle (#3,#4);
+  \draw[sderRule,line width=.42pt] (#1,{#2-.28}) -- (#3,{#2-.28});
+  \node[title] at ({#1+.09},{#2-.14}) {#6};
+}
+\newcommand{\sderField}[3]{\node[row] at (#1,#2) {#3};}
+\newcommand{\sderKey}[1]{\textcolor{sderTeal}{\textbf{#1}}}
+\newcommand{\sderRef}{\,{\fontsize{9}{10.4}\selectfont\textrightarrow}\,}
+
+% Catalog tables and the account table.
+\sderCard{.04}{-.04}{1.58}{-.65}{sderPaper}{categories}
+\sderCard{1.76}{-.04}{3.30}{-.65}{sderPaper}{districts}
+\sderCard{3.48}{-.04}{5.02}{-.65}{sderPaper}{tags}
+\sderCard{5.20}{-.04}{6.76}{-1.59}{sderMint}{profiles}
+\sderField{.13}{-.48}{\sderKey{PK} \texttt{id}, \texttt{name}}
+\sderField{1.85}{-.48}{\sderKey{PK} \texttt{id}, \texttt{name}}
+\sderField{3.57}{-.48}{\sderKey{PK} \texttt{id}, \texttt{name}}
+\sderField{5.29}{-.47}{\sderKey{PK / FK} \texttt{id}}
+\sderField{5.29}{-.65}{\sderRef\texttt{auth.users.id}}
+\sderField{5.29}{-.83}{\textcolor{sderAmber}{Auth user: 0..1 profiles}}
+\sderField{5.29}{-1.06}{\sderKey{FK} \texttt{invited\_by?}}
+\sderField{5.29}{-1.24}{\sderRef\texttt{profiles} (self)}
+\sderField{5.29}{-1.44}{\texttt{role}}
+
+\sderCard{.04}{-.86}{5.02}{-1.59}{sderMint}{entries}
+\sderField{.13}{-1.27}{\sderKey{FK} \texttt{category\_id?}}
+\sderField{1.85}{-1.27}{\sderKey{FK} \texttt{district\_id?}}
+\sderField{3.57}{-1.27}{\textcolor{sderAmber}{\texttt{tag\_ids} (array; not FK)}}
+\sderField{.13}{-1.47}{\sderKey{PK} \texttt{id}; \texttt{status}}
+\sderField{1.85}{-1.47}{\sderKey{FK} \texttt{author\_id?}\sderRef\texttt{profiles}}
+\draw[fklink] (.81,-.86) -- (.81,-.65);
+\draw[fklink] (2.53,-.86) -- (2.53,-.65);
+\draw[fklink,densely dashed,draw=sderAmber] (4.25,-.86) -- (4.25,-.65);
+
+% Explicit FK targets replace long, crossing edges between activity tables and hubs.
+\sderCard{.04}{-1.76}{1.58}{-2.80}{sderPaper}{ratings}
+\sderCard{1.76}{-1.76}{3.30}{-2.80}{sderPaper}{favorites}
+\sderCard{3.48}{-1.76}{5.02}{-2.80}{sderPaper}{entry\_supplements}
+\sderCard{5.20}{-1.76}{6.76}{-2.80}{sderPaper}{comments}
+\foreach \x in {.13,1.85}{
+  \sderField{\x}{-2.19}{\sderKey{PK} \texttt{(entry\_id,user\_id)}}
+  \sderField{\x}{-2.38}{\sderKey{FK} \texttt{entry\_id}\sderRef\texttt{entries}}
+  \sderField{\x}{-2.57}{\sderKey{FK} \texttt{user\_id}\sderRef\texttt{profiles}}
+}
+\sderField{.13}{-2.73}{\texttt{score}}
+\sderField{3.57}{-2.19}{\sderKey{PK} \texttt{id}}
+\sderField{3.57}{-2.38}{\sderKey{FK} \texttt{entry\_id}\sderRef\texttt{entries}}
+\sderField{3.57}{-2.57}{\sderKey{FK} \texttt{user\_id?}\sderRef\texttt{profiles}}
+\sderField{5.29}{-2.19}{\sderKey{PK} \texttt{id}}
+\sderField{5.29}{-2.38}{\sderKey{FK} \texttt{entry\_id}\sderRef\texttt{entries}}
+\sderField{5.29}{-2.57}{\sderKey{FK} \texttt{user\_id}\sderRef\texttt{profiles}}
+\sderField{5.29}{-2.73}{\sderKey{FK} \texttt{parent\_id?} (self)}
+
+\sderCard{5.20}{-2.94}{6.76}{-3.88}{sderPaper}{comment\_likes}
+\sderField{5.29}{-3.37}{\sderKey{PK / FK} \texttt{comment\_id}}
+\sderField{5.29}{-3.56}{\sderKey{PK / FK} \texttt{user\_id}}
+\sderField{5.29}{-3.75}{\sderRef\texttt{profiles} (user)}
+\draw[fklink] (5.98,-2.94) -- (5.98,-2.80);
+
+\draw[frame,fill=sderPaper] (.04,-2.94) rectangle (5.02,-3.88);
+\sderField{.16}{-3.11}{\sderKey{PK} primary key (all marked fields form one key); \sderKey{FK} foreign key.}
+\sderField{.16}{-3.30}{Solid arrows point from FK to target PK. A \texttt{?} marks a nullable FK.}
+\sderField{.16}{-3.49}{Each FK row references 1 parent (0..1 with \texttt{?}); each parent has 0..* FK rows.}
+\sderField{.16}{-3.68}{\textcolor{sderAmber}{Dashed: soft 0..* to 0..* association via the array, with no FK constraint.}}
+\end{tikzpicture}%
+\endgroup
