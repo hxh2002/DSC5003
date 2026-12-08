@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import HomeHero from '@/components/home/HomeHero.vue';
+import HomeAdCarousel from '@/components/home/HomeAdCarousel.vue';
 import EntryCard from '@/components/entry/EntryCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppIcon from '@/components/AppIcon.vue';
@@ -60,6 +61,7 @@ onMounted(load);
 <template>
   <div class="home container">
     <HomeHero :stats="stats" :categories="categories" :specimen="specimen" />
+    <HomeAdCarousel />
     <EmptyState v-if="failed" icon="refresh" title="暂时没加载出来">
       <button class="btn" @click="load">重试</button>
     </EmptyState>
