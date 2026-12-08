@@ -3,8 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import AppIcon from '@/components/AppIcon.vue';
 
 const slides = [
-  { file: 'festival', title: '冬日微醺节', detail: '12 月 17–19 日 · 汇富集市 · 免费入场' },
   { file: 'student', title: '食研社专属福利', detail: '凭我校学生证，免费领取五十元无门槛代金券！（海报扫码领取）', duration: 30000 },
+  { file: 'festival', title: '冬日微醺节', detail: '12 月 17–19 日 · 汇富集市 · 免费入场' },
   { file: 'apple', title: '苹果糖免费送', detail: '购买早鸟套票赠送苹果糖。' },
   { file: 'mulled-wine', title: '围炉煮红酒', detail: '暖冬限定，围炉小聚。' },
   { file: 'snow', title: '飘雪微醺夜', detail: '飘雪时间表见海报。' },
