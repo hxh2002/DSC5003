@@ -12,7 +12,12 @@ const slides = [
   { file: 'music', title: '城市乐队现场', detail: '三天乐队演出，阵容见海报。' },
   { file: 'market', title: '小酌一杯逛集市', detail: '热红酒与集市摊位，活动详情见海报。' },
   { file: 'diy', title: '免费挂件 DIY', detail: '动手做个小物件，带回冬日回忆。' }
-].map(({ duration = 6000, ...slide }) => ({ ...slide, duration, src: `${import.meta.env.BASE_URL}ads/${slide.file}.webp` }));
+].map(({ duration = 6000, ...slide }) => ({
+  ...slide,
+  duration,
+  src: `${import.meta.env.BASE_URL}ads/${slide.file}.webp`,
+  thumbnail: `${import.meta.env.BASE_URL}ads/thumbs/${slide.file}.webp`
+}));
 
 const index = ref(0);
 const active = computed(() => slides[index.value]);
@@ -27,6 +32,18 @@ const autoplay = ref(true);
 const playing = computed(() => autoplay.value && visible.value && pageVisible.value && !hovered.value && !focused.value && !previewOpen.value);
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let observer;
+const prefetched = new Set();
+
+function prefetch(src) {
+  if (prefetched.has(src)) return;
+  prefetched.add(src);
+  const image = new Image();
+  image.src = src;
+}
+
+function preloadFull() {
+  prefetch(active.value.src);
+}
 
 function step(by) {
   index.value = (index.value + by + slides.length) % slides.length;
@@ -38,9 +55,14 @@ watch([playing, index], ([running], _, onCleanup) => {
   onCleanup(() => window.clearTimeout(timer));
 });
 
+watch([visible, pageVisible, index], ([isVisible, isPageVisible]) => {
+  if (isVisible && isPageVisible) prefetch(slides[(index.value + 1) % slides.length].thumbnail);
+}, { immediate: true });
+
 function syncPage() { pageVisible.value = !document.hidden; }
 function syncMotion() { autoplay.value = !motion.matches; }
 function openPoster() {
+  preloadFull();
   dialog.value.showModal();
   previewOpen.value = true;
 }
@@ -73,7 +95,10 @@ onUnmounted(() => {
     @keydown.right.prevent="step(1)"
   >
     <div class="ad-copy">
-      <div class="eyebrow">活动速递</div>
+      <div class="ad-heading">
+        <div class="eyebrow">活动速递</div>
+        <span class="ad-count mono" :aria-label="`第 ${index + 1} 张，共 ${slides.length} 张`"><b>{{ String(index + 1).padStart(2, '0') }}</b><span aria-hidden="true"> / {{ String(slides.length).padStart(2, '0') }}</span></span>
+      </div>
       <div class="ad-story" :aria-live="playing ? 'off' : 'polite'" aria-atomic="true">
         <Transition name="ad-copy">
           <div :key="index" class="ad-story-content">
@@ -83,7 +108,6 @@ onUnmounted(() => {
         </Transition>
       </div>
       <div class="ad-controls">
-        <span class="ad-count mono" :aria-label="`第 ${index + 1} 张，共 ${slides.length} 张`"><b>{{ String(index + 1).padStart(2, '0') }}</b><span aria-hidden="true"> / {{ String(slides.length).padStart(2, '0') }}</span></span>
         <div class="ad-buttons">
           <button type="button" aria-label="上一张海报" @click="step(-1)"><AppIcon name="chevronLeft" :size="16" /></button>
           <button type="button" aria-label="下一张海报" @click="step(1)"><AppIcon name="chevronRight" :size="16" /></button>
@@ -98,10 +122,10 @@ onUnmounted(() => {
     </div>
 
     <div class="ad-art">
-      <button type="button" class="ad-poster" :aria-label="`查看${active.title}完整海报`" @click="openPoster">
+      <button type="button" class="ad-poster" :aria-label="`查看${active.title}完整海报`" @click="openPoster" @pointerenter="preloadFull" @focus="preloadFull">
         <span class="ad-poster-frame">
           <Transition name="ad-photo">
-            <img :key="active.src" :src="active.src" alt="" width="960" height="1280" decoding="async" />
+            <img :key="active.thumbnail" :src="active.thumbnail" alt="" width="240" height="320" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" />
           </Transition>
         </span>
         <span class="ad-view" aria-hidden="true">查看大图</span>
@@ -129,12 +153,13 @@ onUnmounted(() => {
   box-shadow: var(--shadow-1);
 }
 .ad-copy { min-width: 0; padding: 12px clamp(12px, 2vw, 24px); }
+.ad-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ad-story { display: grid; min-height: 70px; align-items: center; padding-block: 5px; }
 .ad-story-content { grid-area: 1 / 1; }
 .ad-story h2 { margin-bottom: 3px; font-size: clamp(1rem, 2.6vw, 1.5rem); font-weight: 700; }
 .ad-story p { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.5; }
 .ad-controls, .ad-buttons { display: flex; align-items: center; gap: 6px; }
-.ad-controls { justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.ad-controls { justify-content: flex-end; gap: 4px; }
 .ad-count { color: var(--ink-2); white-space: nowrap; font-size: 11px; }
 .ad-count b { color: var(--accent-ink); }
 .ad-buttons button, .ad-preview button {
@@ -199,6 +224,9 @@ onUnmounted(() => {
 }
 @media (max-width: 600px) {
   .ad-poster { --poster-scale: 1.18; --poster-offset: 6px; }
+}
+@media (max-width: 360px) {
+  .ad-poster { --poster-scale: 1.02; }
 }
 .ad-copy-enter-active, .ad-copy-leave-active, .ad-photo-enter-active, .ad-photo-leave-active {
   transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);

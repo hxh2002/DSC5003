@@ -60,8 +60,9 @@ onMounted(load);
 
 <template>
   <div class="home container">
-    <HomeHero :stats="stats" :categories="categories" :specimen="specimen" />
-    <HomeAdCarousel />
+    <HomeHero :stats="stats" :categories="categories" :specimen="specimen">
+      <HomeAdCarousel />
+    </HomeHero>
     <EmptyState v-if="failed" icon="refresh" title="暂时没加载出来">
       <button class="btn" @click="load">重试</button>
     </EmptyState>
