@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import AppIcon from '@/components/AppIcon.vue';
 import EntryCover from '@/components/EntryCover.vue';
@@ -14,7 +14,6 @@ const props = defineProps({
 
 const router = useRouter();
 const q = ref('');
-const categoryPage = ref(0);
 const categoryRail = ref(null);
 const hovered = ref(false);
 const focused = ref(false);
@@ -22,19 +21,12 @@ const paused = ref(false);
 const reducedMotion = ref(false);
 const pageVisible = ref(false);
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const categoryPages = computed(() => {
+const categoryRows = computed(() => {
   const top = props.categories.slice(0, 8);
-  return Array.from({ length: Math.ceil(top.length / 2) }, (_, i) => top.slice(i * 2, i * 2 + 2));
+  if (!top.length) return [];
+  return [0, 2, 4].map((offset) => [...top.slice(offset), ...top.slice(0, offset)]);
 });
-const visibleCategories = computed(() => categoryPages.value[categoryPage.value] ?? categoryPages.value[0]);
-
-watch([categoryPages, categoryPage, paused, hovered, focused, pageVisible, reducedMotion], (_, __, onCleanup) => {
-  if (categoryPages.value.length < 2 || paused.value || hovered.value || focused.value || !pageVisible.value || reducedMotion.value) return;
-  const timer = window.setTimeout(() => {
-    categoryPage.value = (categoryPage.value + 1) % categoryPages.value.length;
-  }, 6500);
-  onCleanup(() => window.clearTimeout(timer));
-});
+const categoryPaused = computed(() => paused.value || hovered.value || focused.value || !pageVisible.value || reducedMotion.value);
 
 function syncMotion() { reducedMotion.value = motion.matches; }
 function syncPage() { pageVisible.value = !document.hidden; }
@@ -64,28 +56,36 @@ function submit() {
           <p lang="en" class="tagline">True reviews. For CityUers.</p>
         </div>
         <nav
-          v-if="visibleCategories?.length"
+          v-if="categoryRows.length"
           ref="categoryRail"
           class="cats"
+          :class="{ 'is-paused': categoryPaused }"
           aria-label="快速浏览美食品类"
           @pointerenter="hovered = $event.pointerType === 'mouse'"
           @pointerleave="hovered = false"
           @focusin="focused = true"
           @focusout="focused = categoryRail.contains($event.relatedTarget)"
         >
-          <div class="cat-window">
-            <Transition name="cat-slide" mode="out-in">
-              <div :key="visibleCategories[0].id" class="cat-page">
-                <RouterLink v-for="c in visibleCategories" :key="c.id" :to="{ path: '/explore', query: { cat: c.id } }" class="chip" :title="c.name">
-                  <span class="dot" :style="{ background: `oklch(var(--cover-ink-l) 0.12 ${c.hue})` }" aria-hidden="true" />
-                  <span class="cat-name">{{ c.name }}</span>
-                </RouterLink>
+          <div class="cat-rows">
+            <div
+              v-for="(row, rowIndex) in categoryRows"
+              :key="rowIndex"
+              class="cat-row"
+              :class="{ 'is-reverse': rowIndex % 2 === 1 }"
+              :style="{ '--row-duration': `${38 + rowIndex * 6}s` }"
+            >
+              <div class="cat-track">
+                <div v-for="copy in 2" :key="copy" class="cat-group" :aria-hidden="copy === 2 ? 'true' : undefined">
+                  <RouterLink v-for="c in row" :key="c.id" :to="{ path: '/explore', query: { cat: c.id } }" class="chip" :title="c.name" :tabindex="copy === 2 ? -1 : undefined">
+                    <span class="dot" :style="{ background: `oklch(var(--cover-ink-l) 0.12 ${c.hue})` }" aria-hidden="true" />
+                    <span class="cat-name">{{ c.name }}</span>
+                  </RouterLink>
+                </div>
               </div>
-            </Transition>
+            </div>
           </div>
-          <button v-if="categoryPages.length > 1" type="button" class="cat-toggle" :aria-label="reducedMotion ? '下一组品类' : paused ? '继续轮播品类' : '暂停轮播品类'" @click="reducedMotion ? categoryPage = (categoryPage + 1) % categoryPages.length : paused = !paused">
-            <AppIcon v-if="reducedMotion" name="chevronRight" :size="12" />
-            <svg v-else viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+          <button v-if="!reducedMotion" type="button" class="cat-toggle" :aria-label="paused ? '继续滑动品类' : '暂停滑动品类'" @click="paused = !paused">
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
               <path v-if="paused" d="M5 3l8 5-8 5z" />
               <path v-else d="M5 3h2v10H5zm4 0h2v10H9z" />
             </svg>
@@ -161,17 +161,26 @@ function submit() {
   color: var(--ink-2);
 }
 .accent { color: var(--accent); }
-.cats { display: flex; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
-.cat-window { min-width: 0; width: min(100%, 158px); height: 66px; overflow: hidden; padding: 3px; }
-.cat-page { display: grid; justify-items: end; align-content: center; gap: 4px; height: 100%; }
-.cat-page .chip { height: 28px; padding-inline: clamp(6px, 1.2vw, 12px); max-width: 100%; font-size: var(--fs-xs); }
-.cat-page .chip:hover { border-color: var(--line-strong); color: var(--ink); }
-.cat-name { overflow: hidden; text-overflow: ellipsis; }
-.dot { width: 6px; height: 6px; flex: none; border-radius: 50%; }
+.cats { display: flex; align-items: center; gap: 4px; min-width: 0; width: 100%; }
+.cat-rows { display: grid; flex: 1; gap: 4px; min-width: 0; }
+.cat-row {
+  overflow: hidden;
+  padding-block: 1px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+.cat-track { display: flex; width: max-content; animation: cat-scroll-left var(--row-duration) linear infinite; will-change: transform; }
+.cat-row.is-reverse .cat-track { animation-name: cat-scroll-right; }
+.cats.is-paused .cat-track { animation-play-state: paused; }
+.cat-group { display: flex; gap: 4px; padding-inline-end: 4px; }
+.cat-group .chip { flex: none; height: 28px; padding-inline: 9px; font-size: var(--fs-xs); }
+.cat-group .chip:hover { border-color: var(--line-strong); color: var(--ink); }
+.cat-name { white-space: nowrap; }
+.dot { width: 5px; height: 5px; flex: none; border-radius: 50%; }
 .cat-toggle {
   display: grid;
   place-items: center;
-  flex: 0 0 24px;
+  flex: 0 0 20px;
   height: 30px;
   padding: 0;
   border: 0;
@@ -181,9 +190,8 @@ function submit() {
   cursor: pointer;
 }
 .cat-toggle:hover { color: var(--accent-ink); background: var(--accent-wash); }
-.cat-slide-enter-active, .cat-slide-leave-active { transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out); }
-.cat-slide-enter-from { opacity: 0; transform: translateY(10px); }
-.cat-slide-leave-to { opacity: 0; transform: translateY(-10px); }
+@keyframes cat-scroll-left { to { transform: translateX(-50%); } }
+@keyframes cat-scroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .search {
   position: relative;
   display: flex;
@@ -233,11 +241,18 @@ function submit() {
   .search-ico { left: 16px; }
   .search-btn { height: 42px; padding: 0 16px; }
 }
+@media (max-width: 600px) {
+  .cat-group .chip { gap: 4px; padding-inline: 7px; font-size: 11px; }
+}
 @media (max-width: 370px) {
   .headline { font-size: clamp(1.4rem, 7.45vw, 1.75rem); }
-  .cat-page .chip { gap: 4px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .cat-row:nth-child(3) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cat-slide-enter-active, .cat-slide-leave-active { transition: none; }
+  .cat-row { overflow-x: auto; scrollbar-width: none; }
+  .cat-track { animation: none; will-change: auto; }
+  .cat-group[aria-hidden='true'], .cat-toggle { display: none; }
 }
 </style>
